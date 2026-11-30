@@ -52,7 +52,7 @@ Rotating `SESSION_SIGNING_KEY` logs every visitor out, which is harmless. The
 Worker refuses to run the gate with a key shorter than 32 characters.
 
 The Worker also has three rate-limit bindings (`ratelimits` in
-`wrangler.jsonc`): 60 pages and 300 images a minute per session, and 10
+`wrangler.jsonc`): 120 pages and 300 images a minute per session, and 10
 Turnstile attempts a minute per IP. They deploy with the Worker; nothing to set
 up in the dashboard.
 

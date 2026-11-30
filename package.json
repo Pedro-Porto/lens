@@ -13,6 +13,8 @@
     "generate-types": "wrangler types --env-file .dev.vars.example",
     "ingest": "node scripts/ingest/main.ts",
     "ingest:remote": "node scripts/ingest/main.ts --remote",
+    "ingest:draft": "node scripts/ingest/main.ts --draft",
+    "ingest:remote:draft": "node scripts/ingest/main.ts --remote --draft",
     "check": "npm run generate-types && astro check"
   },
   "dependencies": {

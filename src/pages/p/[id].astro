@@ -21,7 +21,6 @@ const href = (p?: { id: string }) => p && `/p/${p.id}`;
 ---
 
 <Base title={photo.title ?? `${roll.title} ${framePosition(roll, photo)}`}>
-	{next && <link slot="head" rel="prefetch" href={href(next)} />}
 	<main
 		id="main"
 		class="viewer"

@@ -78,7 +78,7 @@ flowchart LR
 3. **Gate.** Without a valid session, pages redirect to `/gate` and images
    answer `403`. The gate runs Turnstile, checks the token server-side and sets
    an `HttpOnly`, `SameSite=Lax` cookie: HMAC-signed, valid for 7 days, and
-   bound to the visitor's network and browser. Sessions get 60 pages and 300
+   bound to the visitor's network and browser. Sessions get 120 pages and 300
    images a minute.
 
 ## Project structure
@@ -104,7 +104,7 @@ src/
 ├── lib/
 │   ├── photos/               Manifest types, loading, labels, keys, URLs
 │   └── security/             Session cookie, Turnstile, limits, headers
-├── scripts/                Browser code: viewer keys and swipes, gate widget
+├── scripts/                Browser code: viewer keys, swipes and way back, gate widget
 └── styles/                 Tokens, base, utilities, view transitions
 
 scripts/ingest/             Lightroom export → renditions + manifest in R2
@@ -144,8 +144,9 @@ file there labels them as stand-ins on the site.
 | `npm run ingest` | Process `./lens-export` into local dev storage |
 | `npm run ingest:remote` | Process `./lens-export` into the real bucket |
 
-Ingest flags: `--dry-run` (render, upload nothing) and `--force` (re-render
-unchanged photos).
+Ingest flags: `--dry-run` (render, upload nothing), `--force` (re-render
+unchanged photos) and `--draft` (small, fast renditions up to 1600px, for a
+quick review or as a stopgap online; the next full run replaces them).
 
 ## Publishing photos
 
@@ -154,7 +155,9 @@ unchanged photos).
    title.
 2. Optionally give a photo a title and a caption in Lightroom. Photos without
    them simply show none.
-3. Run `npm run ingest:remote`. It needs the R2 credentials in `.env` (see
+3. Folders starting with `_` are not rolls. Put the portrait for the About page
+   in `_about/`.
+4. Run `npm run ingest:remote`. It needs the R2 credentials in `.env` (see
    `.env.example`).
 
 ## Deployment

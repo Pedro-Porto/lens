@@ -74,3 +74,7 @@ fixtures/photos/
 .impeccable/mocks/
 .impeccable/review/
 .impeccable/questions/
+
+# Real photos waiting for a correct date, and the sample export
+lens-pending/
+lens-export-sample/

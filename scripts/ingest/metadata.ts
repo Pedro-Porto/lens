@@ -30,9 +30,12 @@ export function closeMetadataReader(): Promise<void> {
 const JUNK_TEXT = [/^\s*$/, /digital camera/i, /^sony dsc$/i, /^dcim$/i, /^default$/i];
 const ROMAN = ['', '', 'II', 'III', 'IV', 'V'];
 
+// Lightroom virtual copy names ("Versão 2", "flower – Version 3") that end up in the title.
+const COPY_SUFFIX = /\s*(?:[–-]\s*)?\b(?:versão|version|copy|cópia)\s+\d+\s*$/i;
+
 function cleanText(value: unknown): string | undefined {
 	if (typeof value !== 'string') return undefined;
-	const text = value.replace(/\s+/g, ' ').trim();
+	const text = value.replace(/\s+/g, ' ').trim().replace(COPY_SUFFIX, '');
 	return JUNK_TEXT.some((pattern) => pattern.test(text)) ? undefined : text.slice(0, 500);
 }
 

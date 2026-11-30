@@ -47,5 +47,7 @@ export interface Manifest {
 	updatedAt: string;
 	/** Set when the export folder holds stand-in photos (a SAMPLE file in it); the site labels them. */
 	sample?: boolean;
+	/** The photographer's portrait for the About page (the export's _about folder). Never part of a roll. */
+	portrait?: Photo;
 	rolls: Roll[];
 }

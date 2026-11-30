@@ -14,8 +14,10 @@ interface Props {
 	sample?: boolean;
 }
 
-// The panel beside the photo: way back to the roll, title and caption when the
-// export has them, the roll's edge print, the histogram and the exposure data.
+// The panel beside the photo: the way back to the roll, a close button (the
+// viewer script points it at the page the viewer was opened from), title and
+// caption when the export has them, the roll's edge print, the histogram and
+// the exposure data.
 const { roll, photo, prev, next, sample } = Astro.props;
 const rollHref = `/r/${roll.slug}`;
 ---
@@ -28,7 +30,7 @@ const rollHref = `/r/${roll.slug}`;
 			</svg>
 			{roll.title}
 		</a>
-		<a class="close" href={rollHref} aria-label={`Close and return to ${roll.title}`}>
+		<a class="close" href={rollHref} aria-label="Close the photo" data-close>
 			<span aria-hidden="true">Esc</span>
 			<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
 				<path d="M4 4l8 8M12 4l-8 8" fill="none" stroke="currentColor" stroke-width="1.4" />

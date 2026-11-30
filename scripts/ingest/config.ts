@@ -1,4 +1,5 @@
 import { existsSync } from 'node:fs';
+import { availableParallelism } from 'node:os';
 import { join, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 import { fail } from './util.ts';
@@ -7,6 +8,14 @@ export const TARGET_WIDTHS = [640, 1280, 2048, 3072];
 export const MAX_LONG_EDGE = 4096;
 export const HISTOGRAM_BINS = 64;
 export const UPLOAD_CONCURRENCY = 8;
+/** Photos rendered at once. Each AVIF encode already uses several threads, so half the cores. */
+export const RENDER_CONCURRENCY = Math.max(1, Math.floor(availableParallelism() / 2));
+
+/**
+ * --draft: small, quickly encoded renditions, for a review or a stopgap online
+ * while the full encode runs. The next run without --draft replaces them.
+ */
+export const DRAFT = { widths: [640], maxLongEdge: 1600, avifEffort: 0, concurrency: availableParallelism() };
 
 export interface Config {
 	/** Publish to the real R2 bucket instead of local dev storage. */
@@ -15,6 +24,8 @@ export interface Config {
 	dryRun: boolean;
 	/** Re-render photos even when their source file hasn't changed. */
 	force: boolean;
+	/** Small, fast renditions (see DRAFT). */
+	draft: boolean;
 	exportDir: string;
 	copyrightHolder: string;
 	/** Salt for photo ids, so ids can't be derived from file names. */
@@ -29,6 +40,7 @@ export function loadConfig(): Config {
 			remote: { type: 'boolean', default: false },
 			'dry-run': { type: 'boolean', default: false },
 			force: { type: 'boolean', default: false },
+			draft: { type: 'boolean', default: false },
 		},
 	});
 	if (existsSync('.env')) process.loadEnvFile('.env');
@@ -46,6 +58,7 @@ export function loadConfig(): Config {
 		remote,
 		dryRun: values['dry-run'],
 		force: values.force,
+		draft: values.draft,
 		exportDir,
 		copyrightHolder: process.env.LENS_COPYRIGHT ?? 'Pedro Porto',
 		idSalt,

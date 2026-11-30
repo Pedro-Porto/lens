@@ -12,6 +12,14 @@ export function slugify(name: string): string {
 	);
 }
 
+/**
+ * A folder's title on the site. A trailing "[...]" only tells apart rolls with
+ * the same name: "São Paulo [2]" is titled "São Paulo" and slugged "sao-paulo-2".
+ */
+export function rollTitle(folder: string): string {
+	return folder.replace(/\s*\[[^\]]*\]\s*$/, '').trim();
+}
+
 /** Frames run in the order they were shot. */
 export function numberFrames(photos: Photo[]): Photo[] {
 	const sorted = photos.toSorted((a, b) => (a.takenAt ?? '').localeCompare(b.takenAt ?? '') || a.id.localeCompare(b.id));

@@ -30,3 +30,8 @@ const pageTitle = title ? `${title} · lens` : 'lens';
 		<slot />
 	</body>
 </html>
+
+<script>
+	import { rememberPage } from '../scripts/return-to.ts';
+	rememberPage();
+</script>

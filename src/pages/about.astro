@@ -1,50 +1,217 @@
 ---
 import Base from '../layouts/Base.astro';
+import Picture from '../components/photo/Picture.astro';
 import SiteHeader from '../components/site/SiteHeader.astro';
 import SiteFooter from '../components/site/SiteFooter.astro';
+import { CAMERAS, LENSES } from '../lib/gear.ts';
 import { loadManifest, photoCount } from '../lib/photos/manifest.ts';
 
 const manifest = await loadManifest();
+const { portrait } = manifest;
 const count = photoCount(manifest);
+const photos = manifest.rolls.flatMap((roll) => roll.photos);
+
+// What the archive holds, printed like a roll's edge line.
+const years = photos.map((p) => p.takenAt?.slice(0, 4)).filter(Boolean).sort();
+const span = years.length ? [...new Set([years[0], years.at(-1)])].join('–') : undefined;
+const archive = [
+	`${count} ${count === 1 ? 'frame' : 'frames'}`,
+	`${manifest.rolls.length} ${manifest.rolls.length === 1 ? 'roll' : 'rolls'}`,
+	span,
+]
+	.filter(Boolean)
+	.join(' · ');
+
+const framesBy = (exif?: string) => (exif ? photos.filter((p) => p.camera === exif).length : 0);
 ---
 
 <Base title="About">
 	<SiteHeader count={count} current="about" />
-	<main id="main" class="about">
-		<h1>About</h1>
-		<p>
-			lens is where Pedro Porto keeps the photographs he takes for fun: travel, streets and landscapes. Each one is shown at the
-			size and colour it was edited in, not squeezed for a feed.
-		</p>
-		<p>There are no ads, no tracking and no likes here.</p>
-		<p>
-			The site asks search engines and AI crawlers to stay out. The photographs are not licensed for text and data mining,
-			dataset building, or training AI models.
-		</p>
+	<main id="main" class:list={['about', { 'has-portrait': portrait }]}>
+		{
+			portrait && (
+				<figure class="portrait">
+					<Picture photo={portrait} alt="Pedro Porto" sizes="(max-width: 760px) 100vw, 380px" maxWidth={1280} eager />
+				</figure>
+			)
+		}
+
+		<div class="text">
+			<h1>About</h1>
+			<p class="intro">
+				I’m Pedro Porto, and I’ve been taking photographs since I was a kid, inspired by my mother.
+			</p>
+			<p class="intro">
+				It’s a hobby. What I love most is landscapes and architecture. Every frame here is shown at the size and colour I
+				edited it in.
+			</p>
+			{count > 0 && <p class="edge archive">{archive}</p>}
+
+			<section aria-labelledby="cameras">
+				<h2 id="cameras">Cameras</h2>
+				<ul class="gear">
+					{
+						CAMERAS.map((camera) => {
+							const frames = framesBy(camera.exif);
+							return (
+								<li>
+									<span class="name">{camera.name}</span>
+									<span class="kind">{camera.kind}</span>
+									<span class="edge frames">{frames > 0 && `${frames} ${frames === 1 ? 'frame' : 'frames'}`}</span>
+								</li>
+							);
+						})
+					}
+				</ul>
+			</section>
+
+			<section aria-labelledby="lenses">
+				<h2 id="lenses">Lenses</h2>
+				<ul class="gear">
+					{
+						LENSES.map((lens) => (
+							<li>
+								<span class="name">{lens.maker}</span>
+								<span class="spec">{lens.spec}</span>
+							</li>
+						))
+					}
+				</ul>
+			</section>
+		</div>
 	</main>
 	<SiteFooter />
 </Base>
 
 <style>
 	.about {
-		max-width: 62ch;
 		padding-inline: var(--pad);
-		font-size: 1.125rem;
-		line-height: 1.6;
+	}
+
+	.has-portrait {
+		display: grid;
+		grid-template-columns: minmax(240px, 380px) minmax(0, 640px);
+		gap: clamp(32px, 6vw, 96px);
+		align-items: start;
+	}
+
+	.portrait {
+		position: sticky;
+		top: 24px;
+	}
+
+	.portrait :global(img) {
+		display: block;
+		width: 100%;
+		height: auto;
+	}
+
+	.text {
+		max-width: 640px;
 	}
 
 	h1 {
 		font-size: clamp(2rem, 3.6vw, 3rem);
 		font-weight: 760;
 		letter-spacing: -0.03em;
-		margin-bottom: 24px;
+		line-height: 1.05;
 	}
 
-	p + p {
-		margin-top: 1em;
-	}
-
-	p {
+	.intro {
+		margin-top: 20px;
+		max-width: 52ch;
+		font-size: 1.125rem;
+		line-height: 1.6;
 		color: #d6d6d2;
+	}
+
+	.intro + .intro {
+		margin-top: 0.75em;
+	}
+
+	.archive {
+		margin-top: 14px;
+	}
+
+	section {
+		margin-top: clamp(48px, 6vw, 72px);
+	}
+
+	h2 {
+		font-size: 1.375rem;
+		font-weight: 650;
+		line-height: 1.2;
+		letter-spacing: -0.015em;
+		margin-bottom: 12px;
+	}
+
+	/* Hairline rows, like the rolls index at a smaller size. */
+	.gear {
+		margin: 0;
+		padding: 0;
+		list-style: none;
+		border-top: 1px solid var(--line);
+	}
+
+	.gear li {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) auto;
+		align-items: baseline;
+		gap: 4px 24px;
+		padding-block: 12px;
+		border-bottom: 1px solid var(--line);
+	}
+
+	#cameras + .gear li {
+		grid-template-columns: minmax(0, 1fr) 7.5rem 6.5rem;
+	}
+
+	.name {
+		font-size: 1.0625rem;
+		font-weight: 560;
+	}
+
+	.kind {
+		font-size: 0.875rem;
+		color: var(--mute);
+	}
+
+	.frames {
+		text-align: right;
+	}
+
+	.spec {
+		font-family: var(--mono);
+		font-size: 0.875rem;
+		font-stretch: 87.5%;
+		font-variant-numeric: tabular-nums;
+		color: var(--ink);
+		text-align: right;
+	}
+
+	/* Phones: the portrait first, then the text; frame counts drop under the name. */
+	@media (max-width: 760px) {
+		.has-portrait {
+			grid-template-columns: minmax(0, 1fr);
+			gap: 28px;
+		}
+
+		.portrait {
+			position: static;
+			max-width: 420px;
+		}
+
+		#cameras + .gear li {
+			grid-template-columns: minmax(0, 1fr) auto;
+		}
+
+		#cameras + .gear .frames {
+			grid-column: 1 / -1;
+			text-align: left;
+		}
+
+		#cameras + .gear .frames:empty {
+			display: none;
+		}
 	}
 </style>

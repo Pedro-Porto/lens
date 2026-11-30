@@ -12,15 +12,32 @@ interface Props {
 
 // The photo itself, fitted whole into the space, with hover zones on either
 // side for the previous and next frame. Keyboard and screen-reader users get
-// the same moves from StepNav, so the zones stay out of the tab order.
+// the same moves from StepNav, so the zones stay out of the tab order. The
+// neighbouring frames wait in templates; the viewer script lays them just
+// outside the stage, where a swipe drags them in.
 const { roll, photo, prev, next } = Astro.props;
+const sizes = '(max-width: 900px) 100vw, calc(100vw - 380px)';
 ---
 
 <div class="stage" data-stage>
+	{
+		prev && (
+			<template data-neighbour="prev">
+				<Picture photo={prev} alt="" sizes={sizes} eager class="photo" />
+			</template>
+		)
+	}
+	{
+		next && (
+			<template data-neighbour="next">
+				<Picture photo={next} alt="" sizes={sizes} eager class="photo" />
+			</template>
+		)
+	}
 	<Picture
 		photo={photo}
 		alt={altText(roll, photo)}
-		sizes="(max-width: 900px) 100vw, calc(100vw - 380px)"
+		sizes={sizes}
 		eager
 		class="photo"
 		transitionName={`p-${photo.id}`}
@@ -47,15 +64,37 @@ const { roll, photo, prev, next } = Astro.props;
 
 <style>
 	.stage {
+		/* The photo's box, shared by the neighbours waiting beside it. */
+		--stage-inset: clamp(20px, 2.8vw, 40px) 24px clamp(20px, 2.8vw, 32px) var(--pad);
+		--swipe-gap: 64px;
 		position: relative;
 		display: grid;
 		/* A definite cell, so the photo's max-height: 100% resolves. */
 		grid-template: minmax(0, 1fr) / minmax(0, 1fr);
 		place-items: center;
 		min-height: 0;
-		padding: clamp(20px, 2.8vw, 40px) 24px clamp(20px, 2.8vw, 32px) var(--pad);
+		padding: var(--stage-inset);
+		overflow: clip;
 		touch-action: pan-y pinch-zoom;
 		user-select: none;
+	}
+
+	/* The previous and next frames, one gap outside the stage on either side. */
+	.stage :global(.neighbour) {
+		position: absolute;
+		inset: var(--stage-inset);
+		display: grid;
+		grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+		place-items: center;
+		pointer-events: none;
+	}
+
+	.stage :global(.neighbour[data-side='prev']) {
+		translate: calc(-100% - var(--swipe-gap)) 0;
+	}
+
+	.stage :global(.neighbour[data-side='next']) {
+		translate: calc(100% + var(--swipe-gap)) 0;
 	}
 
 	.stage :global(picture) {
@@ -109,12 +148,18 @@ const { roll, photo, prev, next } = Astro.props;
 
 	@media (max-width: 900px) {
 		.stage {
-			padding: 0;
+			--stage-inset: 0;
+			--swipe-gap: 16px;
 		}
 
 		.stage :global(.photo) {
 			width: 100%;
 			max-height: 78dvh;
+		}
+
+		/* Fitted to this photo's height while it slides in. */
+		.stage :global(.neighbour .photo) {
+			max-height: 100%;
 		}
 
 		.zone {
