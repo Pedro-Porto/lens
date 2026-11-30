@@ -58,16 +58,20 @@ up in the dashboard.
 
 ## 5. CI token (GitHub Actions)
 
-Dashboard → My Profile → API Tokens → Create Token → Custom
+Dashboard → My Profile → API Tokens → Create Token → template
+**Edit Cloudflare Workers** → Use template
 
-- Permissions: **Account · Workers Scripts · Edit** (plus **Zone · Workers
-  Routes · Edit** on `pedro-porto.com` for the custom domain)
-- Account resources: your account only · Zone resources: `pedro-porto.com` only
-- Short TTL is fine; rotate when it expires
+- Account resources: **Include** · this account only
+- Zone resources: **Include** · Specific zone · `pedro-porto.com`
+- TTL: an end date about a year out; rotate it then
+- Copy the token when it's shown (it is shown once), then:
 
-GitHub repo → Settings → Environments → `production` → secrets
-`CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`. Restrict the environment
-to the `main` branch.
+```bash
+gh secret set CLOUDFLARE_API_TOKEN --env production   # paste the token
+```
+
+`CLOUDFLARE_ACCOUNT_ID` lives in the same `production` environment, which
+only the `main` branch can deploy to.
 
 ## 6. Zone-wide bot settings
 

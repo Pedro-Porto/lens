@@ -30,7 +30,7 @@
 	// Public (non-secret) config. Secrets go through `wrangler secret put`:
 	//   SESSION_SIGNING_KEY, TURNSTILE_SECRET_KEY
 	"vars": {
-		"TURNSTILE_SITE_KEY": "REPLACE_WITH_SITE_KEY"
+		"TURNSTILE_SITE_KEY": "0x4AAAAAAGZB8ktPGOY57LWz"
 	},
 
 	"observability": {
