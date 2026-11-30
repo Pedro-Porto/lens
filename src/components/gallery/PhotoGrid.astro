@@ -1,0 +1,88 @@
+---
+import type { Photo, Roll } from '../../lib/photos/types.ts';
+import { altText, frameLabel } from '../../lib/photos/labels.ts';
+import Picture from '../photo/Picture.astro';
+
+interface Props {
+	roll: Roll;
+	photos: Photo[];
+	/** Give the first images high priority (above the fold). */
+	eagerCount?: number;
+}
+
+const { roll, photos, eagerCount = 0 } = Astro.props;
+---
+
+<ol class="grid" role="list">
+	{
+		photos.map((photo, i) => (
+			<li style={`--ar: ${(photo.width / photo.height).toFixed(4)}`}>
+				<a href={`/p/${photo.id}`} aria-label={`${altText(roll, photo)} (frame ${photo.frame})`}>
+					<Picture
+						photo={photo}
+						alt=""
+						sizes="(max-width: 700px) 92vw, 40vw"
+						maxWidth={2048}
+						eager={i < eagerCount}
+						transitionName={`p-${photo.id}`}
+					/>
+				</a>
+				<span class="edge frame" aria-hidden="true">{frameLabel(photo)}</span>
+			</li>
+		))
+	}
+</ol>
+
+<style>
+	/* Justified rows: every item grows in proportion to its aspect ratio, so a
+	   row ends up one height with no cropping. The filler stops the last row
+	   from stretching. */
+	.grid {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 26px var(--gap);
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	.grid::after {
+		content: '';
+		flex: 999 1 0;
+	}
+
+	li {
+		position: relative;
+		flex: var(--ar) 1 calc(var(--ar) * var(--row));
+		min-width: 0;
+	}
+
+	a {
+		display: block;
+	}
+
+	a :global(img) {
+		width: 100%;
+		height: auto;
+		transition: opacity 220ms var(--ease-out);
+	}
+
+	a:hover :global(img) {
+		opacity: 0.86;
+	}
+
+	.frame {
+		position: absolute;
+		left: 0;
+		top: calc(100% + 6px);
+		font-size: 0.625rem;
+	}
+
+	@media (max-width: 700px) {
+		.grid {
+			/* Two landscape frames share a row on a phone. */
+			--row: 108px;
+			gap: 24px 6px;
+		}
+	}
+</style>

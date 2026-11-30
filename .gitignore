@@ -1,0 +1,76 @@
+# build output
+dist/
+# generated types (npm run generate-types)
+.astro/
+worker-configuration.d.ts
+
+# dependencies
+node_modules/
+
+# logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+
+# environment variables
+.env
+.env.production
+
+# macOS-specific files
+.DS_Store
+
+# jetbrains setting folder
+.idea/
+
+# wrangler local state and local secrets
+.wrangler/
+.dev.vars
+.dev.vars.*
+!.dev.vars.example
+.env.*
+!.env.example
+
+# Photos never live in git (the repo is public). Exports, fixtures and any
+# image formats a camera or Lightroom can produce stay out by default.
+lens-export/
+fixtures/photos/
+*.nef
+*.NEF
+*.dng
+*.DNG
+*.jpg
+*.JPG
+*.jpeg
+*.JPEG
+*.avif
+*.heic
+*.HEIC
+*.tif
+*.tiff
+*.jxl
+
+# local tooling output
+.playwright-mcp/
+.claude/settings.local.json
+
+# More image and raw formats a stray export could be
+*.png
+*.webp
+*.gif
+*.heif
+*.psd
+*.cr2
+*.cr3
+*.arw
+*.raf
+*.orf
+*.rw2
+*.xmp
+
+# Local tooling and design working files (screenshots and mocks hold stock photos)
+.claude/
+.impeccable/mocks/
+.impeccable/review/
+.impeccable/questions/

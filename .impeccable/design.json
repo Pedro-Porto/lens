@@ -1,0 +1,427 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-11-30T01:17:46+00:00",
+  "title": "Design System: lens",
+  "extensions": {
+    "colorMeta": {
+      "ground": {
+        "role": "neutral",
+        "displayName": "Darkroom Black",
+        "canonical": "#0b0b0b",
+        "tonalRamp": [
+          "#262626",
+          "#434343",
+          "#616161",
+          "#7e7e7e",
+          "#9b9b9b",
+          "#b8b8b8",
+          "#d5d5d5",
+          "#f2f2f2"
+        ]
+      },
+      "strip": {
+        "role": "neutral",
+        "displayName": "Film Base",
+        "canonical": "#121212",
+        "tonalRamp": [
+          "#262626",
+          "#434343",
+          "#616161",
+          "#7e7e7e",
+          "#9b9b9b",
+          "#b8b8b8",
+          "#d5d5d5",
+          "#f2f2f2"
+        ]
+      },
+      "line": {
+        "role": "neutral",
+        "displayName": "Hairline",
+        "canonical": "#232323",
+        "tonalRamp": [
+          "#262626",
+          "#434343",
+          "#616161",
+          "#7e7e7e",
+          "#9b9b9b",
+          "#b8b8b8",
+          "#d5d5d5",
+          "#f2f2f2"
+        ]
+      },
+      "sprocket": {
+        "role": "neutral",
+        "displayName": "Sprocket Grey",
+        "canonical": "#262626",
+        "tonalRamp": [
+          "#262626",
+          "#434343",
+          "#616161",
+          "#7e7e7e",
+          "#9b9b9b",
+          "#b8b8b8",
+          "#d5d5d5",
+          "#f2f2f2"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Paper Ink",
+        "canonical": "#f2f2f0",
+        "tonalRamp": [
+          "#282825",
+          "#474740",
+          "#66665b",
+          "#878775",
+          "#a1a195",
+          "#bcbcb4",
+          "#d7d7d3",
+          "#f3f3f2"
+        ]
+      },
+      "mute": {
+        "role": "neutral",
+        "displayName": "Muted Grey",
+        "canonical": "#a3a39f",
+        "tonalRamp": [
+          "#272726",
+          "#444442",
+          "#62625f",
+          "#80807b",
+          "#9d9d99",
+          "#b9b9b7",
+          "#d6d6d5",
+          "#f2f2f2"
+        ]
+      },
+      "quiet": {
+        "role": "neutral",
+        "displayName": "Quiet Grey",
+        "canonical": "#86867f",
+        "tonalRamp": [
+          "#272726",
+          "#454542",
+          "#63635e",
+          "#81817a",
+          "#9d9d98",
+          "#b9b9b6",
+          "#d6d6d4",
+          "#f2f2f2"
+        ]
+      },
+      "edge": {
+        "role": "primary",
+        "displayName": "Edge-Print Amber",
+        "canonical": "#c99f4a",
+        "tonalRamp": [
+          "#322a1a",
+          "#5e4c29",
+          "#8d7034",
+          "#c1943a",
+          "#caab6c",
+          "#d4c29c",
+          "#e3dac8",
+          "#f5f3ef"
+        ]
+      },
+      "edge-line": {
+        "role": "primary",
+        "displayName": "Amber Rebate",
+        "canonical": "#3d3322",
+        "tonalRamp": [
+          "#2d2820",
+          "#514736",
+          "#786749",
+          "#a1875a",
+          "#b4a182",
+          "#c7bca9",
+          "#dcd7ce",
+          "#f4f3f1"
+        ]
+      },
+      "histogram-red": {
+        "role": "tertiary",
+        "displayName": "Histogram Red",
+        "canonical": "#e0574c",
+        "tonalRamp": [
+          "#361917",
+          "#652621",
+          "#9b2f26",
+          "#d53326",
+          "#d8665d",
+          "#dd9993",
+          "#e7c6c3",
+          "#f6efee"
+        ]
+      },
+      "histogram-green": {
+        "role": "tertiary",
+        "displayName": "Histogram Green",
+        "canonical": "#4cbd6f",
+        "tonalRamp": [
+          "#1c3022",
+          "#2d5a3b",
+          "#3a8752",
+          "#44b768",
+          "#73c38b",
+          "#a0d0af",
+          "#cae1d1",
+          "#f0f5f1"
+        ]
+      },
+      "histogram-blue": {
+        "role": "tertiary",
+        "displayName": "Histogram Blue",
+        "canonical": "#4d7fe3",
+        "tonalRamp": [
+          "#162136",
+          "#203867",
+          "#244d9d",
+          "#235fd8",
+          "#5b86da",
+          "#92abde",
+          "#c3cfe7",
+          "#eef1f7"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "wordmark": {
+        "displayName": "Wordmark",
+        "purpose": "\"lens\", lowercase, once per page in the header."
+      },
+      "display": {
+        "displayName": "Display",
+        "purpose": "A roll's own page title and the About heading."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Roll names on the rolls index."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "A photo's title in the viewer, only when one exists."
+      },
+      "title-sm": {
+        "displayName": "Title small",
+        "purpose": "Roll headings on the home page."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Default text; About prose at 1.125rem / 1.6 within 62ch."
+      },
+      "ui": {
+        "displayName": "UI",
+        "purpose": "Nav, byline, controls (0.875rem), gear and footer (0.8125rem)."
+      },
+      "edge-print": {
+        "displayName": "Edge print",
+        "purpose": "Amber roll lines, frame numbers (0.625rem), strip edge printing."
+      },
+      "data": {
+        "displayName": "Data",
+        "purpose": "Exposure values and the counter chip."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Exposure labels and histogram scale; the size floor."
+      }
+    },
+    "shadows": [
+      {
+        "name": "arrow-legibility",
+        "value": "drop-shadow(0 1px 3px rgb(0 0 0 / 0.6))",
+        "purpose": "Filter on prev/next chevrons over the photo only; not a surface shadow."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-out",
+        "value": "cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "The single easing for every transition and view transition."
+      },
+      {
+        "name": "color-change",
+        "value": "160ms",
+        "purpose": "Link colour from Muted Grey to Paper Ink."
+      },
+      {
+        "name": "opacity-change",
+        "value": "200ms to 220ms",
+        "purpose": "Photo dimming on hover; arrow nudge."
+      },
+      {
+        "name": "page-crossfade",
+        "value": "220ms",
+        "purpose": "Cross-document view transition of the root."
+      },
+      {
+        "name": "shared-element",
+        "value": "380ms",
+        "purpose": "Thumbnail growing into the viewer photo; film strip persisting across viewer pages."
+      },
+      {
+        "name": "reduced-motion",
+        "value": "view transitions off; durations 0.01ms",
+        "purpose": "prefers-reduced-motion: reduce."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "header-stack",
+        "value": "560px"
+      },
+      {
+        "name": "grid-mobile",
+        "value": "700px"
+      },
+      {
+        "name": "viewer-stack",
+        "value": "900px"
+      }
+    ],
+    "constraints": [
+      "CSP: default-src 'none'; script-src 'self'; style-src 'self'; style-src-attr 'unsafe-inline' (style attributes only); font-src 'self'; img-src 'self'.",
+      "No inline scripts or style blocks, no data: URIs (assetsInlineLimit 0, inlineStylesheets never), no CDNs or third-party fonts.",
+      "Fonts self-hosted: @fontsource-variable/figtree (wght) and @fontsource-variable/martian-mono (wdth).",
+      "Photos are content, not design assets; no decorative rasters ship. Every visual is CSS or inline SVG.",
+      "The photos currently in the export are stock placeholders, flagged by manifest.sample and labelled on screen; never present them as the owner's work."
+    ]
+  },
+  "components": [
+    {
+      "name": "Site Header",
+      "kind": "nav",
+      "refersTo": "counter-chip",
+      "description": "Wordmark with exposure counter chip, byline, and quiet text nav; the opening of every gallery page.",
+      "html": "<header class=\"ds-header\"><a class=\"ds-mark\" href=\"#\"><span class=\"ds-word\">lens</span><span class=\"ds-counter\">048</span></a><p class=\"ds-byline\">photographs by Pedro Porto</p><nav class=\"ds-nav\"><a href=\"#\" aria-current=\"page\">Rolls</a><a href=\"#\">About</a></nav></header>",
+      "css": ".ds-header{display:grid;grid-template-columns:1fr auto;grid-template-areas:'mark nav' 'byline nav';align-items:end;column-gap:24px;padding:32px 24px;background:#0b0b0b;color:#f2f2f0;font-family: var(--sans, 'Figtree Variable', system-ui, sans-serif);} .ds-mark{grid-area:mark;display:inline-flex;align-items:flex-start;gap:14px;text-decoration:none;color:inherit} .ds-word{font-size:3.5rem;font-weight:820;line-height:.9;letter-spacing:-.035em} .ds-counter{margin-top:.35em;padding:3px 7px 2px;border:1px solid #3d3322;border-radius:3px;font-family: var(--mono, 'Martian Mono Variable', ui-monospace, monospace); font-stretch: 87.5%;font-size:.875rem;font-weight:500;letter-spacing:.06em;color:#c99f4a;font-variant-numeric:tabular-nums} .ds-byline{grid-area:byline;margin:10px 0 0;color:#a3a39f;font-size:.9375rem} .ds-nav{grid-area:nav;display:flex;gap:24px;align-self:center;font-size:.9375rem} .ds-nav a{color:#a3a39f;text-decoration:none;transition:color 160ms cubic-bezier(.16,1,.3,1)} .ds-nav a:hover,.ds-nav a[aria-current=page]{color:#f2f2f0} .ds-nav a[aria-current=page]{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.3em} .ds-nav a:focus-visible{outline:2px solid #c99f4a;outline-offset:3px}"
+    },
+    {
+      "name": "Text Link with Arrow",
+      "kind": "button",
+      "refersTo": "text-link",
+      "description": "The only button-like control: quiet grey text with a stroked arrow, ink on hover.",
+      "html": "<a class=\"ds-more\" href=\"#\">View roll <svg viewBox=\"0 0 16 16\" width=\"14\" height=\"14\" aria-hidden=\"true\"><path d=\"M3 8h9.5M8.5 4l4 4-4 4\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\"/></svg></a>",
+      "css": ".ds-more{display:inline-flex;align-items:center;gap:6px;color:#a3a39f;font-size:.875rem;text-decoration:none;font-family: var(--sans, 'Figtree Variable', system-ui, sans-serif);transition:color 160ms cubic-bezier(.16,1,.3,1)} .ds-more svg{transition:transform 220ms cubic-bezier(.16,1,.3,1)} .ds-more:hover{color:#f2f2f0} .ds-more:hover svg{transform:translateX(3px)} .ds-more:focus-visible{outline:2px solid #c99f4a;outline-offset:3px}"
+    },
+    {
+      "name": "Roll Heading",
+      "kind": "custom",
+      "refersTo": "title-sm",
+      "description": "Roll name, edge-print line beside it, View roll pushed right.",
+      "html": "<div class=\"ds-roll\"><h2 class=\"ds-roll-title\">Lisbon in October</h2><p class=\"ds-edge\">ROLL 03 · 24 EXP · 10/2026</p><a class=\"ds-roll-more\" href=\"#\">View roll</a></div>",
+      "css": ".ds-roll{display:flex;align-items:baseline;flex-wrap:wrap;gap:6px 20px;padding:16px;background:#0b0b0b;color:#f2f2f0;font-family: var(--sans, 'Figtree Variable', system-ui, sans-serif);} .ds-roll-title{margin:0;font-size:1.375rem;font-weight:650;line-height:1.2;letter-spacing:-.015em} .ds-edge{margin:0;font-family: var(--mono, 'Martian Mono Variable', ui-monospace, monospace); font-stretch: 87.5%; font-size: 0.6875rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--edge, #c99f4a); font-variant-numeric: tabular-nums;} .ds-roll-more{margin-left:auto;color:#a3a39f;font-size:.875rem;text-decoration:none} .ds-roll-more:hover{color:#f2f2f0}"
+    },
+    {
+      "name": "Justified Grid Frame",
+      "kind": "card",
+      "refersTo": "grid-frame",
+      "description": "Uncropped photo on the bare ground with its frame number printed beneath; tint blocks stand in for photos.",
+      "html": "<ol class=\"ds-grid\"><li style=\"--ar:1.5\"><a href=\"#\"><span class=\"ds-ph\" style=\"background:#4a5560\"></span></a><span class=\"ds-frame\">01</span></li><li style=\"--ar:0.6667\"><a href=\"#\"><span class=\"ds-ph\" style=\"background:#6b5a44\"></span></a><span class=\"ds-frame\">02</span></li><li style=\"--ar:1.5\"><a href=\"#\"><span class=\"ds-ph\" style=\"background:#2f3b2c\"></span></a><span class=\"ds-frame\">03</span></li></ol>",
+      "css": ".ds-grid{display:flex;flex-wrap:wrap;gap:26px 8px;margin:0;padding:16px 16px 32px;list-style:none;background:#0b0b0b} .ds-grid::after{content:'';flex:999 1 0} .ds-grid li{position:relative;flex:var(--ar) 1 calc(var(--ar) * 160px);min-width:0} .ds-grid a{display:block} .ds-ph{display:block;aspect-ratio:var(--ar);transition:opacity 220ms cubic-bezier(.16,1,.3,1)} .ds-grid a:hover .ds-ph{opacity:.86} .ds-grid a:focus-visible{outline:2px solid #c99f4a;outline-offset:3px} .ds-frame{position:absolute;left:0;top:calc(100% + 6px);font-family: var(--mono, 'Martian Mono Variable', ui-monospace, monospace); font-stretch: 87.5%; font-size: 0.6875rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--edge, #c99f4a); font-variant-numeric: tabular-nums;font-size:.625rem}"
+    },
+    {
+      "name": "Film Strip",
+      "kind": "custom",
+      "refersTo": "strip-frame",
+      "description": "Signature: sprocketed strip with edge printing, dimmed frames, and an ink-outlined current frame with a pointer.",
+      "html": "<nav class=\"ds-strip\"><ol><li><span class=\"ds-print\">LENS · ROLL 03 · Lisbon · 2026 · 24 EXP</span><a href=\"#\"><span style=\"background:#4a5560\"></span></a><span class=\"ds-num\">01</span></li><li><span class=\"ds-print\"></span><a href=\"#\" aria-current=\"page\"><span style=\"background:#6b5a44\"></span></a><span class=\"ds-num\">02</span></li><li><span class=\"ds-print\"></span><a href=\"#\"><span style=\"background:#2f3b2c\"></span></a><span class=\"ds-num\">03</span></li></ol></nav>",
+      "css": ".ds-strip{position:relative;background:#121212;border-block:1px solid #1c1c1c;overflow:hidden} .ds-strip::before,.ds-strip::after{content:'';position:absolute;left:0;right:0;height:9px;background:repeating-linear-gradient(90deg,transparent 0 13px,#262626 13px 25px);pointer-events:none} .ds-strip::before{top:9px} .ds-strip::after{bottom:9px} .ds-strip ol{display:flex;gap:14px;margin:0;padding:22px 16px 24px;list-style:none} .ds-strip li{position:relative;flex:none;padding-top:21px} .ds-print{position:absolute;top:0;left:0;white-space:nowrap;line-height:10px;font-family: var(--mono, 'Martian Mono Variable', ui-monospace, monospace); font-stretch: 87.5%; font-size: 0.6875rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--edge, #c99f4a); font-variant-numeric: tabular-nums;font-size:.625rem} .ds-strip a{display:block;width:132px;height:76px;outline-offset:3px} .ds-strip a span{display:block;width:100%;height:100%;opacity:.5;transition:opacity 200ms cubic-bezier(.16,1,.3,1)} .ds-strip a:hover span,.ds-strip a[aria-current=page] span{opacity:1} .ds-strip a[aria-current=page]{outline:2px solid #f2f2f0} .ds-num{display:flex;align-items:center;gap:4px;margin-top:11px;line-height:10px;font-family: var(--mono, 'Martian Mono Variable', ui-monospace, monospace); font-stretch: 87.5%; font-size: 0.6875rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--edge, #c99f4a); font-variant-numeric: tabular-nums;font-size:.625rem} li:has(a[aria-current=page]) .ds-num{color:#f2f2f0} li:has(a[aria-current=page]) .ds-num::before{content:'';width:5px;height:7px;background:currentColor;clip-path:polygon(0 0,100% 50%,0 100%)}"
+    },
+    {
+      "name": "Histogram",
+      "kind": "custom",
+      "refersTo": "histogram",
+      "description": "Signature: screen-blended RGB channel fills in a dark well, shadows to highlights.",
+      "html": "<figure class=\"ds-hist\"><svg viewBox=\"0 0 100 100\" preserveAspectRatio=\"none\" role=\"img\" aria-label=\"RGB histogram\"><polygon class=\"r\" points=\"0,100 0,80 15,40 35,55 60,30 85,60 100,90 100,100\"/><polygon class=\"g\" points=\"0,100 0,85 20,45 40,35 65,50 85,45 100,85 100,100\"/><polygon class=\"b\" points=\"0,100 0,70 18,50 45,60 70,40 90,70 100,95 100,100\"/></svg><figcaption><span>Shadows</span><span>Histogram</span><span>Highlights</span></figcaption></figure>",
+      "css": ".ds-hist{margin:0;padding:16px;background:#0b0b0b;width:300px} .ds-hist svg{display:block;width:100%;height:92px;background:#141414;border:1px solid #232323;isolation:isolate} .ds-hist polygon{mix-blend-mode:screen;opacity:.62} .ds-hist .r{fill:#e0574c} .ds-hist .g{fill:#4cbd6f} .ds-hist .b{fill:#4d7fe3} .ds-hist figcaption{display:flex;justify-content:space-between;margin-top:6px;font-family: var(--mono, 'Martian Mono Variable', ui-monospace, monospace); font-stretch: 87.5%;font-size:.5625rem;letter-spacing:.16em;text-transform:uppercase;color:#86867f}"
+    },
+    {
+      "name": "Exposure Grid",
+      "kind": "custom",
+      "refersTo": "data",
+      "description": "Mono exposure readout between hairlines; only values present are rendered.",
+      "html": "<dl class=\"ds-exp\"><div><dt>Focal</dt><dd>35mm</dd></div><div><dt>Aperture</dt><dd>f/5.6</dd></div><div><dt>Shutter</dt><dd>1/250</dd></div><div><dt>ISO</dt><dd>200</dd></div></dl>",
+      "css": ".ds-exp{display:grid;grid-template-columns:repeat(4,auto);justify-content:space-between;column-gap:12px;margin:0;padding:0 16px;width:300px;background:#0b0b0b;color:#f2f2f0;border-block:1px solid #232323} .ds-exp div{padding-block:12px} .ds-exp dt{font-family: var(--mono, 'Martian Mono Variable', ui-monospace, monospace); font-stretch: 87.5%;font-size:.5625rem;letter-spacing:.16em;text-transform:uppercase;color:#86867f;margin-bottom:4px} .ds-exp dd{margin:0;font-family: var(--mono, 'Martian Mono Variable', ui-monospace, monospace); font-stretch: 87.5%;font-size:.875rem;font-variant-numeric:tabular-nums}"
+    },
+    {
+      "name": "Rolls Index Row",
+      "kind": "card",
+      "refersTo": "headline",
+      "description": "Full-width row between hairlines: roll name, edge line, dimmed 2:1 cover.",
+      "html": "<a class=\"ds-row\" href=\"#\"><span class=\"ds-row-name\">Lisbon in October</span><span class=\"ds-row-edge\">ROLL 03 · 24 EXP · 10/2026</span><span class=\"ds-row-cover\" style=\"background:#4a5560\"></span></a>",
+      "css": ".ds-row{display:grid;grid-template-columns:1fr auto 200px;align-items:center;gap:24px;padding:14px 16px;border-block:1px solid #232323;background:#0b0b0b;color:#f2f2f0;text-decoration:none;font-family: var(--sans, 'Figtree Variable', system-ui, sans-serif);} .ds-row-name{font-size:2rem;font-weight:700;letter-spacing:-.025em} .ds-row-edge{font-family: var(--mono, 'Martian Mono Variable', ui-monospace, monospace); font-stretch: 87.5%; font-size: 0.6875rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--edge, #c99f4a); font-variant-numeric: tabular-nums;} .ds-row-cover{display:block;aspect-ratio:2/1;opacity:.8;transition:opacity 220ms cubic-bezier(.16,1,.3,1)} .ds-row:hover .ds-row-cover{opacity:1} .ds-row:hover .ds-row-name{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:.14em} .ds-row:focus-visible{outline:2px solid #c99f4a;outline-offset:3px}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Darkroom Contact Sheet",
+    "overview": "**Creative North Star: \"The Darkroom Contact Sheet\"**\n\nlens is a dark, quiet light table for one person's photographs. The ground is near-black with no hue cast, so colour belongs to the photos and nothing else. On top of a category-standard justified grid sits a film-roll layer: every album is a roll, every photo a numbered frame, and the small amber edge printing of real film stock carries the roll number, frame number and exposure count. Opening a photo puts the analog (a film strip with sprocket holes and edge printing) beside the digital (a live RGB histogram and an exposure readout).\n\nDensity is low and calm: rows of uncropped photos at one height, generous outer padding, interface text kept small and grey so it recedes. The interface speaks in two voices only, a humanist sans for names and prose and a condensed mono for data and edge print. There are no cards, no shadows on surfaces, no rounded corners on photos, and no decorative rasters: every non-photo visual is CSS or inline SVG.\n\nThe photographs are content, not design assets. The images currently shipped in the export folder are stock placeholders; the build labels them as samples and they must never be described or styled as the owner's work.",
+    "keyCharacteristics": [
+      "Hue-free near-black ground (#0b0b0b family) so photos read true.",
+      "One accent, film edge-print amber, held to small mono printed text and the counter chip.",
+      "Justified rows of uncropped photos at one height, frame numbers printed beneath.",
+      "Viewer pairs a film strip with an RGB histogram and exposure grid.",
+      "Absent metadata renders nothing: no placeholders, filenames or camera defaults.",
+      "Self-hosted fonts and same-origin everything, under a strict CSP."
+    ],
+    "rules": [
+      {
+        "name": "The True Ground Rule",
+        "body": "The ground and every surface grey stay hue-free. No tinted backgrounds, no gradients, no colour washes: the photo is the only colour on the screen.",
+        "section": "colors"
+      },
+      {
+        "name": "The Edge-Print Rule",
+        "body": "Amber appears only as small mono edge print (at most 0.6875rem) and the counter chip, plus the focus ring and selection as state. Never on headings, hovers, nav, buttons, fills or large type.",
+        "section": "colors"
+      },
+      {
+        "name": "The Ink Hover Rule",
+        "body": "Every interactive text element rests in Muted Grey and turns Paper Ink on hover or when current. Hover is never amber.",
+        "section": "colors"
+      },
+      {
+        "name": "The Mono-Is-Data Rule",
+        "body": "Mono is for things a camera or film stock would print: numbers, exposure, roll and frame identifiers. Names, titles, captions and prose are always sans.",
+        "section": "typography"
+      },
+      {
+        "name": "The Edge Follows Rule",
+        "body": "An edge-print line follows the title or caption it describes, never sits above a heading as an eyebrow.",
+        "section": "typography"
+      },
+      {
+        "name": "The Uncropped Grid Rule",
+        "body": "Grid frames keep their true aspect ratio. Cropping is allowed only for thumbnails that are explicitly film-strip frames or rolls-index covers.",
+        "section": "layout"
+      },
+      {
+        "name": "The No-Frame Rule",
+        "body": "Photos are never carded, matted, rounded or shadowed. A photo sits directly on the ground.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do keep the ground and every surface grey hue-free (`{colors.ground}`, `{colors.strip}`, `{colors.line}`).",
+      "Do hold amber to small mono edge print and the counter chip; focus ring and selection may use it as state.",
+      "Do make every hover and current state Paper Ink.",
+      "Do place an edge-print line after the title or caption it describes.",
+      "Do keep the film strip and the histogram together in the viewer: analog beside digital.",
+      "Do render nothing where a title, caption or EXIF value is absent; fall back to \"Photo n of roll, month year\" only in alt text.",
+      "Do draw every non-photo visual in CSS or inline SVG, with stroked 14px icons on currentColor.",
+      "Do self-host fonts and serve every script, style and font from the site's own origin; per-photo values (aspect ratio, tint, transition name) go in style attributes, the only inline styling the CSP allows.",
+      "Do label stand-in photos as samples wherever they appear.",
+      "Do honour prefers-reduced-motion: view transitions off and all animation and transition durations collapsed."
+    ],
+    "donts": [
+      "Don't put amber on headings, nav, hovers, buttons, fills or anything larger than 0.6875rem edge print.",
+      "Don't round, card, mat or shadow a photo, or crop a grid frame.",
+      "Don't use an edge line or any small label above a heading as an eyebrow.",
+      "Don't show filenames, camera default strings or \"Untitled\" in place of missing metadata.",
+      "Don't ship decorative rasters, data: URIs, inline scripts, inline style blocks, web-font CDNs or any third-party asset.",
+      "Don't describe or present the placeholder photos as the owner's work.",
+      "Don't add surface shadows; the only shadow is the legibility drop-shadow on chevrons over a photo."
+    ]
+  }
+}

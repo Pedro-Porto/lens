@@ -1,0 +1,124 @@
+---
+import type { Photo, Roll } from '../../lib/photos/types.ts';
+import { altText } from '../../lib/photos/labels.ts';
+import Picture from '../photo/Picture.astro';
+
+interface Props {
+	roll: Roll;
+	photo: Photo;
+	prev?: Photo;
+	next?: Photo;
+}
+
+// The photo itself, fitted whole into the space, with hover zones on either
+// side for the previous and next frame. Keyboard and screen-reader users get
+// the same moves from StepNav, so the zones stay out of the tab order.
+const { roll, photo, prev, next } = Astro.props;
+---
+
+<div class="stage" data-stage>
+	<Picture
+		photo={photo}
+		alt={altText(roll, photo)}
+		sizes="(max-width: 900px) 100vw, calc(100vw - 380px)"
+		eager
+		class="photo"
+		transitionName={`p-${photo.id}`}
+	/>
+	{
+		prev && (
+			<a class="zone zone-prev" href={`/p/${prev.id}`} tabindex="-1" aria-hidden="true">
+				<svg viewBox="0 0 24 24" width="28" height="28">
+					<path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="1.5" />
+				</svg>
+			</a>
+		)
+	}
+	{
+		next && (
+			<a class="zone zone-next" href={`/p/${next.id}`} tabindex="-1" aria-hidden="true">
+				<svg viewBox="0 0 24 24" width="28" height="28">
+					<path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="1.5" />
+				</svg>
+			</a>
+		)
+	}
+</div>
+
+<style>
+	.stage {
+		position: relative;
+		display: grid;
+		/* A definite cell, so the photo's max-height: 100% resolves. */
+		grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+		place-items: center;
+		min-height: 0;
+		padding: clamp(20px, 2.8vw, 40px) 24px clamp(20px, 2.8vw, 32px) var(--pad);
+		touch-action: pan-y pinch-zoom;
+		user-select: none;
+	}
+
+	.stage :global(picture) {
+		display: contents;
+	}
+
+	.stage :global(.photo) {
+		grid-area: 1 / 1;
+		max-width: 100%;
+		max-height: 100%;
+		width: auto;
+		height: auto;
+		object-fit: contain;
+		-webkit-touch-callout: none;
+	}
+
+	.zone {
+		position: absolute;
+		top: 0;
+		bottom: 0;
+		display: flex;
+		align-items: center;
+		width: 28%;
+		padding-inline: 12px;
+		color: var(--ink);
+		opacity: 0;
+		transition: opacity 200ms var(--ease-out);
+	}
+
+	.zone svg {
+		filter: drop-shadow(0 1px 3px rgb(0 0 0 / 0.6));
+	}
+
+	.zone-prev {
+		left: 0;
+		justify-content: flex-start;
+		cursor: w-resize;
+	}
+
+	.zone-next {
+		right: 0;
+		justify-content: flex-end;
+		cursor: e-resize;
+	}
+
+	@media (hover: hover) {
+		.zone:hover {
+			opacity: 0.9;
+		}
+	}
+
+	@media (max-width: 900px) {
+		.stage {
+			padding: 0;
+		}
+
+		.stage :global(.photo) {
+			width: 100%;
+			max-height: 78dvh;
+		}
+
+		.zone {
+			display: none;
+		}
+	}
+</style>

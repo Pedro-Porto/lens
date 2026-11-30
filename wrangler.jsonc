@@ -1,0 +1,39 @@
+{
+	"$schema": "./node_modules/wrangler/config-schema.json",
+	"name": "lens",
+	"compatibility_date": "2026-11-23",
+	"compatibility_flags": ["global_fetch_strictly_public"],
+	"main": "@astrojs/cloudflare/entrypoints/server",
+
+	// Only reachable through the custom domain, where the zone's bot and WAF
+	// rules apply. workers.dev and preview URLs would bypass them.
+	"workers_dev": false,
+	"preview_urls": false,
+	"routes": [{ "pattern": "lens.pedro-porto.com", "custom_domain": true }],
+
+	"assets": {
+		"directory": "./dist",
+		"binding": "ASSETS"
+	},
+
+	// Private bucket: photos and manifest. Never enable public access on it.
+	"r2_buckets": [{ "binding": "PHOTOS", "bucket_name": "lens-photos" }],
+
+	// Per-key request limits, counted per Cloudflare location. Keys: the session
+	// id for pages and images, the client IP for Turnstile attempts on /gate.
+	"ratelimits": [
+		{ "name": "PAGE_LIMIT", "namespace_id": "1001", "simple": { "limit": 60, "period": 60 } },
+		{ "name": "IMAGE_LIMIT", "namespace_id": "1002", "simple": { "limit": 300, "period": 60 } },
+		{ "name": "GATE_LIMIT", "namespace_id": "1003", "simple": { "limit": 10, "period": 60 } }
+	],
+
+	// Public (non-secret) config. Secrets go through `wrangler secret put`:
+	//   SESSION_SIGNING_KEY, TURNSTILE_SECRET_KEY
+	"vars": {
+		"TURNSTILE_SITE_KEY": "REPLACE_WITH_SITE_KEY"
+	},
+
+	"observability": {
+		"enabled": true
+	}
+}

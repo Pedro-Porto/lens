@@ -1,0 +1,50 @@
+---
+import Base from '../layouts/Base.astro';
+import SiteHeader from '../components/site/SiteHeader.astro';
+import SiteFooter from '../components/site/SiteFooter.astro';
+import { loadManifest, photoCount } from '../lib/photos/manifest.ts';
+
+const manifest = await loadManifest();
+const count = photoCount(manifest);
+---
+
+<Base title="About">
+	<SiteHeader count={count} current="about" />
+	<main id="main" class="about">
+		<h1>About</h1>
+		<p>
+			lens is where Pedro Porto keeps the photographs he takes for fun: travel, streets and landscapes. Each one is shown at the
+			size and colour it was edited in, not squeezed for a feed.
+		</p>
+		<p>There are no ads, no tracking and no likes here.</p>
+		<p>
+			The site asks search engines and AI crawlers to stay out. The photographs are not licensed for text and data mining,
+			dataset building, or training AI models.
+		</p>
+	</main>
+	<SiteFooter />
+</Base>
+
+<style>
+	.about {
+		max-width: 62ch;
+		padding-inline: var(--pad);
+		font-size: 1.125rem;
+		line-height: 1.6;
+	}
+
+	h1 {
+		font-size: clamp(2rem, 3.6vw, 3rem);
+		font-weight: 760;
+		letter-spacing: -0.03em;
+		margin-bottom: 24px;
+	}
+
+	p + p {
+		margin-top: 1em;
+	}
+
+	p {
+		color: #d6d6d2;
+	}
+</style>

@@ -1,0 +1,40 @@
+---
+import type { Photo } from '../../lib/photos/types.ts';
+import { imageUrl, srcset } from '../../lib/photos/urls.ts';
+
+interface Props {
+	photo: Photo;
+	alt: string;
+	sizes: string;
+	/** Largest width worth offering at this size (keeps thumbnails from pulling 4K files). */
+	maxWidth?: number;
+	eager?: boolean;
+	class?: string;
+	transitionName?: string;
+}
+
+const { photo, alt, sizes, maxWidth, eager = false, class: className, transitionName } = Astro.props;
+// src for browsers that ignore srcset: the largest JPEG up to 2048px (or maxWidth).
+const fallback = [...photo.widths].reverse().find((w) => w <= Math.min(maxWidth ?? Infinity, 2048)) ?? photo.widths[0];
+const style = [`background-color: ${photo.tint}`, transitionName && `view-transition-name: ${transitionName}`]
+	.filter(Boolean)
+	.join('; ');
+---
+
+<picture>
+	<source type="image/avif" srcset={srcset(photo, 'avif', maxWidth)} sizes={sizes} />
+	<img
+		class={className}
+		src={imageUrl(photo.id, fallback, 'jpg')}
+		srcset={srcset(photo, 'jpg', maxWidth)}
+		sizes={sizes}
+		width={photo.width}
+		height={photo.height}
+		alt={alt}
+		loading={eager ? 'eager' : 'lazy'}
+		fetchpriority={eager ? 'high' : 'auto'}
+		decoding="async"
+		draggable="false"
+		style={style}
+	/>
+</picture>

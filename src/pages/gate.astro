@@ -1,0 +1,108 @@
+---
+import { env } from 'cloudflare:workers';
+import Base from '../layouts/Base.astro';
+import { passGate } from '../lib/security/gate.ts';
+import { returnPath } from '../lib/security/return-path.ts';
+import { SESSION_DAYS } from '../lib/security/session.ts';
+
+// The one page a visitor without a session can see. GET shows the Turnstile
+// check; the widget posts its token back here (see lib/security/gate.ts).
+
+const { url, request } = Astro;
+let next = returnPath(url.searchParams.get('next'), url.origin);
+let failed = false;
+
+if (request.method === 'POST') {
+	const result = await passGate(request, url, Astro.cookies);
+	if (result.passed) return Astro.redirect(result.next, 303);
+	next = result.next;
+	failed = true;
+	Astro.response.status = 403;
+} else if (request.method !== 'GET' && request.method !== 'HEAD') {
+	return new Response(null, { status: 405, headers: { allow: 'GET, HEAD, POST' } });
+}
+---
+
+<Base title="Check">
+	<main id="main" class="gate">
+		<p class="word" aria-hidden="true">lens</p>
+		<h1>A quick check first.</h1>
+		<p class="lede">
+			These photos are for people, not crawlers or AI training. Cloudflare will confirm you’re a person; it usually takes a
+			second.
+		</p>
+
+		<form method="post" action="/gate" data-gate data-sitekey={env.TURNSTILE_SITE_KEY}>
+			<input type="hidden" name="next" value={next} />
+			<input type="hidden" name="token" value="" data-token />
+			<div class="widget" data-widget></div>
+			<p class="status" role="status" aria-live="polite" data-status>
+				{failed ? 'The check didn’t go through. Try it once more.' : ''}
+			</p>
+			<noscript><p class="status">lens needs JavaScript turned on for this one check.</p></noscript>
+		</form>
+
+		<p class="fine">Passing sets one cookie that keeps you in for {SESSION_DAYS} days. Nothing else is stored.</p>
+	</main>
+</Base>
+
+<script>
+	import { initGate } from '../scripts/gate.ts';
+	initGate();
+</script>
+
+<style>
+	.gate {
+		display: grid;
+		align-content: center;
+		justify-items: start;
+		gap: 0;
+		width: min(100% - 2 * var(--pad), 30rem);
+		min-height: 100dvh;
+		margin-inline: auto;
+		padding-block: var(--pad);
+	}
+
+	.word {
+		font-size: clamp(2.5rem, 4.4vw, 3.75rem);
+		font-weight: 820;
+		line-height: 0.9;
+		letter-spacing: -0.035em;
+		margin-bottom: clamp(40px, 6vh, 64px);
+	}
+
+	h1 {
+		font-size: clamp(1.5rem, 2.6vw, 2rem);
+		font-weight: 700;
+		letter-spacing: -0.02em;
+		line-height: 1.15;
+	}
+
+	.lede {
+		margin-top: 12px;
+		color: var(--mute);
+		line-height: 1.55;
+		text-wrap: pretty;
+	}
+
+	form {
+		margin-top: 32px;
+		min-height: 65px;
+	}
+
+	.status {
+		margin-top: 12px;
+		min-height: 1.5em;
+		color: var(--ink);
+		font-size: 0.9375rem;
+	}
+
+	.fine {
+		margin-top: 40px;
+		padding-top: 16px;
+		border-top: 1px solid var(--line);
+		color: var(--quiet);
+		font-size: 0.8125rem;
+		line-height: 1.5;
+	}
+</style>

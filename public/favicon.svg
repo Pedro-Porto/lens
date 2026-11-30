@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+	<!-- One exposed frame on a strip of film: the lens mark. -->
+	<rect width="32" height="32" fill="#121212"/>
+	<path fill="#262626" d="M2 2h4v3H2zM10 2h4v3h-4zM18 2h4v3h-4zM26 2h4v3h-4zM2 27h4v3H2zM10 27h4v3h-4zM18 27h4v3h-4zM26 27h4v3h-4z"/>
+	<rect x="4" y="8" width="24" height="16" fill="#f2f2f0"/>
+</svg>

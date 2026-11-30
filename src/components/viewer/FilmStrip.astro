@@ -1,0 +1,150 @@
+---
+import type { Photo, Roll } from '../../lib/photos/types.ts';
+import { altText, frameLabel, stripEdge } from '../../lib/photos/labels.ts';
+import Picture from '../photo/Picture.astro';
+
+interface Props {
+	roll: Roll;
+	current: Photo;
+}
+
+const { roll, current } = Astro.props;
+// Edge printing repeats every few frames, as it does on real film stock.
+const edgeText = stripEdge(roll);
+---
+
+<nav class="strip" aria-label={`All ${roll.photos.length} photos in ${roll.title}`} data-strip>
+	<ol role="list">
+		{
+			roll.photos.map((photo, i) => (
+				<li>
+					<span class="edge print" aria-hidden="true">{i % 4 === 0 ? edgeText : ''}</span>
+					<a
+						href={`/p/${photo.id}`}
+						aria-current={photo.id === current.id ? 'page' : undefined}
+						aria-label={`${altText(roll, photo)} (frame ${photo.frame})`}
+					>
+						<Picture photo={photo} alt="" sizes="160px" maxWidth={640} />
+					</a>
+					<span class="edge number" aria-hidden="true">{frameLabel(photo)}</span>
+				</li>
+			))
+		}
+	</ol>
+</nav>
+
+<style>
+	.strip {
+		position: relative;
+		background: var(--strip);
+		border-block: 1px solid #1c1c1c;
+		view-transition-name: film-strip;
+	}
+
+	/* Sprocket holes along both edges. */
+	.strip::before,
+	.strip::after {
+		content: '';
+		position: absolute;
+		left: 0;
+		right: 0;
+		height: 9px;
+		background: repeating-linear-gradient(90deg, transparent 0 13px, var(--sprocket) 13px 25px);
+		pointer-events: none;
+	}
+	.strip::before {
+		top: 9px;
+	}
+	.strip::after {
+		bottom: 9px;
+	}
+
+	ol {
+		display: flex;
+		gap: 14px;
+		margin: 0;
+		/* Edge print sits in the band under the top sprockets, frame numbers in the
+		   band over the bottom ones; both clear the current frame's outline by 6px. */
+		padding: 22px var(--pad) 24px;
+		overflow-x: auto;
+		scroll-snap-type: x proximity;
+		scroll-padding-inline: var(--pad);
+		scrollbar-width: none;
+		list-style: none;
+	}
+	ol::-webkit-scrollbar {
+		display: none;
+	}
+
+	li {
+		position: relative;
+		flex: none;
+		scroll-snap-align: center;
+		padding-top: 21px;
+	}
+
+	.print {
+		position: absolute;
+		top: 0;
+		left: 0;
+		white-space: nowrap;
+		font-size: 0.625rem;
+		line-height: 10px;
+	}
+
+	a {
+		display: block;
+		width: 132px;
+		height: 76px;
+		outline-offset: 3px;
+	}
+
+	a :global(picture),
+	a :global(img) {
+		width: 100%;
+		height: 100%;
+	}
+
+	a :global(img) {
+		object-fit: cover;
+		opacity: 0.5;
+		transition: opacity 200ms var(--ease-out);
+	}
+
+	a:hover :global(img),
+	a[aria-current='page'] :global(img) {
+		opacity: 1;
+	}
+
+	a[aria-current='page'] {
+		outline: 2px solid var(--ink);
+	}
+
+	.number {
+		display: flex;
+		align-items: center;
+		gap: 4px;
+		margin-top: 11px;
+		font-size: 0.625rem;
+		line-height: 10px;
+	}
+
+	/* The frame pointer printed beside the current frame number. */
+	li:has(a[aria-current='page']) .number {
+		color: var(--ink);
+	}
+	li:has(a[aria-current='page']) .number::before {
+		content: '';
+		width: 5px;
+		height: 7px;
+		background: currentColor;
+		clip-path: polygon(0 0, 100% 50%, 0 100%);
+	}
+
+	@media (max-width: 900px) {
+		a {
+			width: 96px;
+			height: 56px;
+		}
+	}
+</style>

@@ -1,0 +1,9 @@
+# Applies to static assets served from ./dist. Worker-rendered responses get
+# the same headers from the middleware.
+/*
+  X-Robots-Tag: noindex, nofollow, noarchive, nosnippet, noimageindex, noai, noimageai
+  tdm-reservation: 1
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: no-referrer
+  Cross-Origin-Resource-Policy: same-origin
+  Strict-Transport-Security: max-age=63072000; includeSubDomains

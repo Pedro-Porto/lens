@@ -1,0 +1,107 @@
+---
+interface Props {
+	/** Total number of photos on the site, shown as the exposure counter. */
+	count: number;
+	current?: 'rolls' | 'about';
+}
+
+const { count, current } = Astro.props;
+---
+
+<header class="site-header">
+	<a class="mark" href="/" aria-label={`lens, home. ${count} photos`}>
+		<span class="word">lens</span>
+		<span class="counter" aria-hidden="true">{String(count).padStart(3, '0')}</span>
+	</a>
+	<p class="byline">photographs by Pedro Porto</p>
+	<nav aria-label="Site">
+		<a href="/rolls" aria-current={current === 'rolls' ? 'page' : undefined}>Rolls</a>
+		<a href="/about" aria-current={current === 'about' ? 'page' : undefined}>About</a>
+	</nav>
+</header>
+
+<style>
+	.site-header {
+		display: grid;
+		grid-template-columns: 1fr auto;
+		grid-template-areas:
+			'mark nav'
+			'byline nav';
+		align-items: end;
+		column-gap: 24px;
+		padding: clamp(24px, 3.2vw, 40px) var(--pad) clamp(32px, 4.4vw, 56px);
+	}
+
+	.mark {
+		grid-area: mark;
+		display: inline-flex;
+		align-items: flex-start;
+		gap: 14px;
+		width: max-content;
+		text-decoration: none;
+	}
+
+	.word {
+		font-size: clamp(2.5rem, 4.4vw, 3.75rem);
+		font-weight: 820;
+		line-height: 0.9;
+		letter-spacing: -0.035em;
+	}
+
+	/* The exposure counter on a film camera's top plate. */
+	.counter {
+		margin-top: 0.35em;
+		padding: 3px 7px 2px;
+		border: 1px solid var(--edge-line);
+		border-radius: 3px;
+		font-family: var(--mono);
+		font-size: 0.875rem;
+		font-stretch: 87.5%;
+		font-weight: 500;
+		letter-spacing: 0.06em;
+		color: var(--edge);
+		font-variant-numeric: tabular-nums;
+	}
+
+	.byline {
+		grid-area: byline;
+		margin-top: 10px;
+		color: var(--mute);
+		font-size: 0.9375rem;
+	}
+
+	nav {
+		grid-area: nav;
+		display: flex;
+		gap: clamp(18px, 2.2vw, 30px);
+		align-self: center;
+		font-size: 0.9375rem;
+	}
+
+	nav a {
+		color: var(--mute);
+		text-decoration: none;
+		transition: color 160ms var(--ease-out);
+	}
+
+	nav a:hover,
+	nav a[aria-current='page'] {
+		color: var(--ink);
+	}
+
+	nav a[aria-current='page'] {
+		text-decoration: underline;
+		text-decoration-thickness: 1px;
+		text-underline-offset: 0.3em;
+	}
+
+	@media (max-width: 560px) {
+		.site-header {
+			grid-template-columns: 1fr;
+			grid-template-areas: 'mark' 'byline' 'nav';
+		}
+		nav {
+			margin-top: 18px;
+		}
+	}
+</style>

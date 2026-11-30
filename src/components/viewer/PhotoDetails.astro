@@ -1,0 +1,146 @@
+---
+import type { Photo, Roll } from '../../lib/photos/types.ts';
+import { altText, framePosition } from '../../lib/photos/labels.ts';
+import ExposureData from './ExposureData.astro';
+import Histogram from './Histogram.astro';
+import StepNav from './StepNav.astro';
+
+interface Props {
+	roll: Roll;
+	photo: Photo;
+	prev?: Photo;
+	next?: Photo;
+	/** The site is showing stand-in photos (manifest.sample). */
+	sample?: boolean;
+}
+
+// The panel beside the photo: way back to the roll, title and caption when the
+// export has them, the roll's edge print, the histogram and the exposure data.
+const { roll, photo, prev, next, sample } = Astro.props;
+const rollHref = `/r/${roll.slug}`;
+---
+
+<aside class="details" aria-label="About this photo">
+	<div class="top">
+		<a class="back" href={rollHref}>
+			<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
+				<path d="M13 8H3.5M7.5 4l-4 4 4 4" fill="none" stroke="currentColor" stroke-width="1.4" />
+			</svg>
+			{roll.title}
+		</a>
+		<a class="close" href={rollHref} aria-label={`Close and return to ${roll.title}`}>
+			<span aria-hidden="true">Esc</span>
+			<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
+				<path d="M4 4l8 8M12 4l-8 8" fill="none" stroke="currentColor" stroke-width="1.4" />
+			</svg>
+		</a>
+	</div>
+
+	{photo.title ? <h1 class="title">{photo.title}</h1> : <h1 class="visually-hidden">{altText(roll, photo)}</h1>}
+	{photo.caption && <p class="caption">{photo.caption}</p>}
+	<p class="edge">ROLL {String(roll.number).padStart(2, '0')} · {roll.title} · {framePosition(roll, photo)}</p>
+
+	<Histogram histogram={photo.histogram} />
+	<ExposureData photo={photo} />
+	{sample && <p class="sample">Sample photo and details, standing in for the real thing.</p>}
+
+	<StepNav prev={prev} next={next} />
+</aside>
+
+<style>
+	.details {
+		display: flex;
+		flex-direction: column;
+		min-height: 0;
+		overflow-y: auto;
+		padding: clamp(20px, 2.8vw, 40px) var(--pad) 24px 8px;
+		scrollbar-width: thin;
+	}
+
+	.top {
+		display: flex;
+		justify-content: space-between;
+		align-items: center;
+		margin-bottom: 28px;
+		font-size: 0.875rem;
+	}
+
+	.back,
+	.close {
+		display: inline-flex;
+		align-items: center;
+		gap: 6px;
+		color: var(--mute);
+		text-decoration: none;
+		transition: color 160ms var(--ease-out);
+	}
+
+	.back:hover,
+	.close:hover {
+		color: var(--ink);
+	}
+
+	.close span {
+		font-size: 0.75rem;
+		letter-spacing: 0.12em;
+		text-transform: uppercase;
+	}
+
+	@media (hover: none) {
+		.close span {
+			display: none;
+		}
+	}
+
+	.title {
+		margin-bottom: 10px;
+		font-size: 1.625rem;
+		font-weight: 680;
+		line-height: 1.15;
+	}
+
+	.caption {
+		color: #b9b9b5;
+		font-size: 0.9375rem;
+		line-height: 1.5;
+	}
+
+	/* The edge print follows the title or caption; it never sits above a heading. */
+	.title + .edge {
+		margin-top: 8px;
+	}
+
+	.caption + .edge {
+		margin-top: 16px;
+	}
+
+	.details :global(.histogram) {
+		margin-top: 20px;
+	}
+
+	.sample {
+		margin-top: 16px;
+		color: var(--quiet);
+		font-size: 0.8125rem;
+		line-height: 1.5;
+	}
+
+	/* On phones the panel dissolves: its bar goes above the photo and the
+	   rest below the film strip (the page orders stage and strip). */
+	@media (max-width: 900px) {
+		.details {
+			display: contents;
+		}
+
+		.top {
+			order: 0;
+			margin: 0;
+			padding: 16px var(--pad);
+		}
+
+		.details > :global(:not(.top)) {
+			order: 3;
+			margin-inline: var(--pad);
+		}
+	}
+</style>

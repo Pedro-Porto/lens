@@ -1,0 +1,109 @@
+---
+import Base from '../layouts/Base.astro';
+import SiteHeader from '../components/site/SiteHeader.astro';
+import SiteFooter from '../components/site/SiteFooter.astro';
+import Picture from '../components/photo/Picture.astro';
+import { loadManifest, photoCount } from '../lib/photos/manifest.ts';
+import { rollEdge } from '../lib/photos/labels.ts';
+
+const manifest = await loadManifest();
+const count = photoCount(manifest);
+---
+
+<Base title="Rolls">
+	<SiteHeader count={count} current="rolls" />
+	<main id="main" class="index">
+		<h1 class="visually-hidden">All rolls</h1>
+		<ol role="list">
+			{
+				manifest.rolls.map((roll, i) => (
+					<li>
+						<a href={`/r/${roll.slug}`}>
+							<span class="cover">
+								<Picture photo={roll.photos[0]} alt="" sizes="(max-width: 700px) 40vw, 280px" maxWidth={1280} eager={i < 4} />
+							</span>
+							<span class="name">{roll.title}</span>
+							<span class="edge">{rollEdge(roll)}</span>
+						</a>
+					</li>
+				))
+			}
+		</ol>
+		{manifest.rolls.length === 0 && <p class="empty">No rolls developed yet.</p>}
+	</main>
+	<SiteFooter />
+</Base>
+
+<style>
+	.index {
+		padding-inline: var(--pad);
+	}
+
+	ol {
+		margin: 0;
+		padding: 0;
+		list-style: none;
+		border-top: 1px solid var(--line);
+	}
+
+	a {
+		display: grid;
+		grid-template-columns: 1fr auto clamp(120px, 20vw, 280px);
+		grid-template-areas: 'name edge cover';
+		align-items: center;
+		gap: 24px;
+		padding-block: 14px;
+		border-bottom: 1px solid var(--line);
+		text-decoration: none;
+	}
+
+	.name {
+		grid-area: name;
+		font-size: clamp(1.5rem, 3vw, 2.5rem);
+		font-weight: 700;
+		letter-spacing: -0.025em;
+		transition: color 160ms var(--ease-out);
+	}
+
+	.edge {
+		grid-area: edge;
+	}
+
+	.cover {
+		grid-area: cover;
+		aspect-ratio: 2 / 1;
+		overflow: hidden;
+	}
+
+	.cover :global(img) {
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+		opacity: 0.8;
+		transition: opacity 220ms var(--ease-out);
+	}
+
+	a:hover .cover :global(img) {
+		opacity: 1;
+	}
+
+	a:hover .name {
+		text-decoration: underline;
+		text-decoration-thickness: 2px;
+		text-underline-offset: 0.14em;
+	}
+
+	.empty {
+		color: var(--mute);
+		padding-block: 20vh;
+		text-align: center;
+	}
+
+	@media (max-width: 700px) {
+		a {
+			grid-template-columns: 1fr 40vw;
+			grid-template-areas: 'name cover' 'edge cover';
+			gap: 6px 16px;
+		}
+	}
+</style>

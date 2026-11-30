@@ -1,0 +1,46 @@
+---
+import Base from '../layouts/Base.astro';
+import SiteHeader from '../components/site/SiteHeader.astro';
+import SiteFooter from '../components/site/SiteFooter.astro';
+import RollHeading from '../components/gallery/RollHeading.astro';
+import PhotoGrid from '../components/gallery/PhotoGrid.astro';
+import { loadManifest, photoCount } from '../lib/photos/manifest.ts';
+
+const PER_ROLL = 8;
+const manifest = await loadManifest();
+const count = photoCount(manifest);
+---
+
+<Base>
+	<SiteHeader count={count} />
+	<main id="main" class="rolls">
+		{
+			manifest.rolls.length === 0 ? (
+				<p class="empty">No rolls developed yet.</p>
+			) : (
+				manifest.rolls.map((roll, i) => (
+					<section aria-labelledby={`roll-${roll.slug}`}>
+						<RollHeading roll={roll} link />
+						<PhotoGrid roll={roll} photos={roll.photos.slice(0, PER_ROLL)} eagerCount={i === 0 ? 4 : 0} />
+					</section>
+				))
+			)
+		}
+	</main>
+	<SiteFooter />
+</Base>
+
+<style>
+	.rolls {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		gap: clamp(56px, 7vw, 96px);
+		padding-inline: var(--pad);
+	}
+
+	.empty {
+		color: var(--mute);
+		padding-block: 20vh;
+		text-align: center;
+	}
+</style>

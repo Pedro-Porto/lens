@@ -1,0 +1,85 @@
+---
+import Base from '../../layouts/Base.astro';
+import FilmStrip from '../../components/viewer/FilmStrip.astro';
+import PhotoDetails from '../../components/viewer/PhotoDetails.astro';
+import PhotoStage from '../../components/viewer/PhotoStage.astro';
+import { findPhoto, loadManifest } from '../../lib/photos/manifest.ts';
+import { framePosition } from '../../lib/photos/labels.ts';
+
+// One photo: the stage, the details panel beside it, and the roll's film
+// strip along the bottom.
+
+const manifest = await loadManifest();
+const found = findPhoto(manifest, Astro.params.id ?? '');
+if (!found) return Astro.rewrite('/404');
+
+const { roll, photo } = found;
+const index = roll.photos.indexOf(photo);
+const prev = roll.photos[index - 1];
+const next = roll.photos[index + 1];
+const href = (p?: { id: string }) => p && `/p/${p.id}`;
+---
+
+<Base title={photo.title ?? `${roll.title} ${framePosition(roll, photo)}`}>
+	{next && <link slot="head" rel="prefetch" href={href(next)} />}
+	<main
+		id="main"
+		class="viewer"
+		data-viewer
+		data-prev={href(prev)}
+		data-next={href(next)}
+		data-close={`/r/${roll.slug}`}
+	>
+		<PhotoStage roll={roll} photo={photo} prev={prev} next={next} />
+		<PhotoDetails roll={roll} photo={photo} prev={prev} next={next} sample={manifest.sample} />
+		<FilmStrip roll={roll} current={photo} />
+	</main>
+</Base>
+
+<script>
+	import { initViewer } from '../../scripts/viewer.ts';
+	initViewer();
+</script>
+
+<style>
+	.viewer {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) 332px;
+		grid-template-rows: minmax(0, 1fr) auto;
+		grid-template-areas:
+			'stage details'
+			'strip strip';
+		height: 100dvh;
+	}
+
+	.viewer > :global(.stage) {
+		grid-area: stage;
+	}
+
+	.viewer > :global(.details) {
+		grid-area: details;
+	}
+
+	.viewer > :global(.strip) {
+		grid-area: strip;
+	}
+
+	/* Phones: bar, photo, strip, then the details (see PhotoDetails). */
+	@media (max-width: 900px) {
+		.viewer {
+			display: flex;
+			flex-direction: column;
+			height: auto;
+			min-height: 100dvh;
+		}
+
+		.viewer > :global(.stage) {
+			order: 1;
+		}
+
+		.viewer > :global(.strip) {
+			order: 2;
+			margin-bottom: 24px;
+		}
+	}
+</style>

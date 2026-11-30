@@ -1,0 +1,28 @@
+---
+import Base from '../../layouts/Base.astro';
+import SiteHeader from '../../components/site/SiteHeader.astro';
+import SiteFooter from '../../components/site/SiteFooter.astro';
+import RollHeading from '../../components/gallery/RollHeading.astro';
+import PhotoGrid from '../../components/gallery/PhotoGrid.astro';
+import { findRoll, loadManifest, photoCount } from '../../lib/photos/manifest.ts';
+
+const manifest = await loadManifest();
+const roll = findRoll(manifest, Astro.params.roll ?? '');
+if (!roll) return Astro.rewrite('/404');
+const count = photoCount(manifest);
+---
+
+<Base title={roll.title}>
+	<SiteHeader count={count} current="rolls" />
+	<main id="main" class="roll">
+		<RollHeading roll={roll} level={1} />
+		<PhotoGrid roll={roll} photos={roll.photos} eagerCount={6} />
+	</main>
+	<SiteFooter />
+</Base>
+
+<style>
+	.roll {
+		padding-inline: var(--pad);
+	}
+</style>
