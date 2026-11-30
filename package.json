@@ -25,7 +25,6 @@
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
-    "aws4fetch": "^1.0.20",
     "exiftool-vendored": "^39.4.0",
     "sharp": "^0.35.6",
     "typescript": "^6.0.3",

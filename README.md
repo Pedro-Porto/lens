@@ -157,7 +157,8 @@ quick review or as a stopgap online; the next full run replaces them).
    them simply show none.
 3. Folders starting with `_` are not rolls. Put the portrait for the About page
    in `_about/`.
-4. Run `npm run ingest:remote`. It needs the R2 credentials in `.env` (see
+4. Run `npm run ingest:remote`. It uploads through wrangler's login
+   (`npx wrangler login`) and needs `LENS_ID_SALT` in `.env` (see
    `.env.example`).
 
 ## Deployment

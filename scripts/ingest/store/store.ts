@@ -14,3 +14,20 @@ export async function openStore(remote: boolean): Promise<Store> {
 	const { localStore } = await import('./local.ts');
 	return localStore();
 }
+
+/** A Store over an R2 binding, local or remote. */
+export function bucketStore(bucket: R2Bucket, close: () => Promise<void>): Store {
+	return {
+		async get(key) {
+			const object = await bucket.get(key);
+			return object ? object.text() : null;
+		},
+		async put(key, body, contentType) {
+			await bucket.put(key, body, { httpMetadata: { contentType } });
+		},
+		async delete(key) {
+			await bucket.delete(key);
+		},
+		close,
+	};
+}

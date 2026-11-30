@@ -23,9 +23,9 @@ npx wrangler r2 bucket create lens-photos
   to the bucket. The Worker reads it through the `PHOTOS` binding only.
 - R2 may ask for a payment method on file even on the free tier.
 
-For the local ingest script, create an R2 API token with
-**Object Read & Write** scoped to `lens-photos` only, and put it in `.env`
-(gitignored). See `.env.example`.
+The local ingest script writes to the bucket through wrangler's own login
+(`npx wrangler login`), so no R2 API token is needed and none is kept on disk.
+`.env` (gitignored, see `.env.example`) only holds the photo id salt.
 
 ## 3. Turnstile widget
 
