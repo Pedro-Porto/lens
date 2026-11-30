@@ -75,8 +75,25 @@ const sizes = '(max-width: 900px) 100vw, calc(100vw - 380px)';
 		min-height: 0;
 		padding: var(--stage-inset);
 		overflow: clip;
-		touch-action: pan-y pinch-zoom;
+		/* Vertical scrolling stays the browser's; pinches and sideways drags
+		   belong to the photo (stage-gestures.ts). */
+		touch-action: pan-y;
 		user-select: none;
+		-webkit-user-select: none;
+	}
+
+	/* Zoomed: every drag moves the photo, and the side zones step aside. */
+	.stage.is-zoomed {
+		touch-action: none;
+		cursor: grab;
+	}
+
+	.stage.is-zoomed .zone {
+		display: none;
+	}
+
+	.stage.is-panning {
+		cursor: grabbing;
 	}
 
 	/* The previous and next frames, one gap outside the stage on either side. */
@@ -146,20 +163,13 @@ const sizes = '(max-width: 900px) 100vw, calc(100vw - 380px)';
 		}
 	}
 
+	/* Phones: one 4:5 box for every photo, so the strip and details below
+	   don't jump between portrait and landscape frames. */
 	@media (max-width: 900px) {
 		.stage {
 			--stage-inset: 0;
 			--swipe-gap: 16px;
-		}
-
-		.stage :global(.photo) {
-			width: 100%;
-			max-height: 78dvh;
-		}
-
-		/* Fitted to this photo's height while it slides in. */
-		.stage :global(.neighbour .photo) {
-			max-height: 100%;
+			height: min(68svh, 125vw);
 		}
 
 		.zone {

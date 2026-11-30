@@ -87,4 +87,28 @@ const Tag = level === 1 ? 'h1' : 'h2';
 	.more:hover svg {
 		transform: translateX(3px);
 	}
+
+	/* Phones: the edge line always goes under the title, whatever its length. */
+	@media (max-width: 760px) {
+		.level-2 {
+			display: grid;
+			grid-template-columns: minmax(0, 1fr) auto;
+			grid-template-areas:
+				'title more'
+				'edge edge';
+			gap: 4px 16px;
+		}
+
+		.level-2 .title {
+			grid-area: title;
+		}
+
+		.level-2 .edge {
+			grid-area: edge;
+		}
+
+		.level-2 .more {
+			grid-area: more;
+		}
+	}
 </style>
