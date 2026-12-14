@@ -18,16 +18,16 @@
     "check": "npm run generate-types && astro check"
   },
   "dependencies": {
-    "@astrojs/cloudflare": "^14.4.9",
-    "@fontsource-variable/figtree": "^5.3.0",
-    "@fontsource-variable/martian-mono": "^5.3.0",
-    "astro": "^7.4.13"
+    "@astrojs/cloudflare": "^14.4.10",
+    "@fontsource-variable/figtree": "^5.3.1",
+    "@fontsource-variable/martian-mono": "^5.3.1",
+    "astro": "^7.4.14"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
-    "exiftool-vendored": "^39.4.0",
+    "exiftool-vendored": "^39.5.0",
     "sharp": "^0.35.6",
     "typescript": "^6.0.3",
-    "wrangler": "^4.169.1"
+    "wrangler": "^4.171.1"
   }
 }
