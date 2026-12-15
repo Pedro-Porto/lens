@@ -9,8 +9,10 @@
 //
 // Each subfolder of the export folder is a roll. Every JPEG in it becomes AVIF
 // renditions (see render.ts), and manifest.json describes everything the site
-// shows. Unchanged photos are skipped; removed ones are deleted. Changing the
-// rendition set (RENDITION_SET in config.ts) renders every photo again.
+// shows. An AVIF of the same name next to a JPEG is published as that photo's
+// full size, as Lightroom encoded it (see master.ts). Unchanged photos are
+// skipped; removed ones are deleted. Changing the rendition set
+// (RENDITION_SET in config.ts) renders every photo again.
 // A run that stops part way picks up where it left off (see checkpoint.ts).
 //
 // An empty file named SAMPLE in the export folder marks its photos as
@@ -21,7 +23,7 @@
 
 import { existsSync } from 'node:fs';
 import { readdir, readFile } from 'node:fs/promises';
-import { extname, join } from 'node:path';
+import { basename, extname, join } from 'node:path';
 import { MANIFEST_KEY, photoKeys } from '../../src/lib/photos/keys.ts';
 import type { Manifest, Photo, Roll } from '../../src/lib/photos/types.ts';
 import { openCheckpoint } from './checkpoint.ts';
@@ -103,9 +105,12 @@ async function ingestFolder(folder: string, slug: string, previous: Map<string, 
 	await pool(files, config.draft ? DRAFT.concurrency : config.jobs, async (name) => {
 		const file = join(config.exportDir, folder, name);
 		const id = sha256(`${config.idSalt}\0${slug}\0${name}`).slice(0, 20);
-		// The source plus the rendition set it was rendered with. Drafts are
-		// marked so a normal run renders them again at full quality.
-		const final = `${RENDITION_SET}:${sha256(await readFile(file))}`;
+		const masterFile = join(config.exportDir, folder, `${basename(name, extname(name))}.avif`);
+		const master = existsSync(masterFile) ? { file: masterFile, body: await readFile(masterFile) } : undefined;
+		// The source (and its AVIF) plus the rendition set it was rendered
+		// with. Drafts are marked so a normal run renders them again at full quality.
+		const source = sha256(await readFile(file)) + (master ? `+${sha256(master.body)}` : '');
+		const final = `${RENDITION_SET}:${source}`;
 		const sourceHash = config.draft ? `draft:${final}` : final;
 		const metadata = await readMetadata(file);
 
@@ -121,12 +126,14 @@ async function ingestFolder(folder: string, slug: string, previous: Map<string, 
 			copyrightHolder: config.copyrightHolder,
 			year,
 			draft: config.draft,
+			master,
 		});
 		await save(renditions, config);
 		const photo: Photo = { id, frame: 0, sourceHash, ...rendered, ...metadata };
 		await checkpoint.add(photo);
 		photos.push(photo);
-		console.log(`  ${folder}/${name}: ${rendered.width}×${rendered.height}, ${rendered.widths.length} sizes`);
+		const from = master && !config.draft ? `, full size from ${basename(master.file)}` : '';
+		console.log(`  ${folder}/${name}: ${rendered.width}×${rendered.height}, ${rendered.widths.length} sizes${from}`);
 	});
 	return photos;
 }

@@ -157,7 +157,11 @@ quick review or as a stopgap online; the next full run replaces them).
    them simply show none.
 3. Folders starting with `_` are not rolls. Put the portrait for the About page
    in `_about/`.
-4. Run `npm run ingest:remote`. It uploads through wrangler's login
+4. Optionally export a photo from Lightroom as AVIF too, with the same name
+   as its JPEG. That file is published as the photo's full size exactly as
+   Lightroom encoded it, with its metadata replaced by the rights packet. The
+   JPEG still provides the 1280 px version, the details and the frame order.
+5. Run `npm run ingest:remote`. It uploads through wrangler's login
    (`npx wrangler login`) and needs `LENS_ID_SALT` in `.env` (see
    `.env.example`). Photos render a few at a time (`-- --jobs N` to change
    how many). Failed uploads are retried. If a run still stops part way, run

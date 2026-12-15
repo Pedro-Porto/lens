@@ -20,8 +20,8 @@ export const GET: APIRoute = async ({ params, request }) => {
 	const headers = new Headers({
 		'content-type': 'image/avif',
 		etag: object.httpEtag,
-		// Renditions never change in place (a re-export gets the same key only
-		// after the old object is replaced), so browsers may keep them a day.
+		// A re-exported photo keeps its keys but its URLs change (the ?v= that
+		// imageUrl adds), so browsers may keep what they fetched for a day.
 		'cache-control': 'private, max-age=86400',
 		'cross-origin-resource-policy': 'same-origin',
 		'content-disposition': 'inline',

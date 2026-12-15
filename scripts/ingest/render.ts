@@ -4,6 +4,7 @@ import type { Histogram } from '../../src/lib/photos/types.ts';
 import { renditionKey } from '../../src/lib/photos/keys.ts';
 import { DRAFT, TARGET_WIDTHS } from './config.ts';
 import { histogram } from './histogram.ts';
+import { cleanMaster } from './master.ts';
 import { rightsXmp } from './rights.ts';
 
 export interface Rendition {
@@ -24,11 +25,13 @@ export interface Rendered {
 /**
  * One export → AVIF at every target width and at full size, in Display P3.
  * Camera metadata (GPS included) is dropped; only the rights packet is written.
+ * With a Lightroom AVIF of the same photo (`master`), that file is the full
+ * size as is (see master.ts); the smaller widths still come from the JPEG.
  */
 export async function render(
 	file: string,
 	id: string,
-	options: { copyrightHolder: string; year: string; draft: boolean },
+	options: { copyrightHolder: string; year: string; draft: boolean; master?: { file: string; body: Buffer } },
 ): Promise<Rendered> {
 	// rotate() applies the EXIF orientation before metadata is dropped.
 	const base = sharp(await readFile(file), { failOn: 'error' }).rotate().withIccProfile('p3');
@@ -41,8 +44,20 @@ export async function render(
 		: widthsFor(width, height, TARGET_WIDTHS, Infinity);
 	const effort = options.draft ? DRAFT.avifEffort : 6;
 	const xmp = rightsXmp(options.copyrightHolder, options.year);
+	const master = options.draft ? undefined : options.master;
+	if (master) {
+		const m = await sharp(master.body).metadata();
+		const size = m.autoOrient ?? m;
+		if (size.width !== width || size.height !== height) {
+			throw new Error(`${master.file} is ${size.width}×${size.height} but its JPEG is ${width}×${height}; export both from the same edit`);
+		}
+	}
 	const renditions: Rendition[] = [];
 	for (const w of widths) {
+		if (master && w === width) {
+			renditions.push({ key: renditionKey(id, w), type: 'image/avif', body: await cleanMaster(master.body, xmp) });
+			continue;
+		}
 		const sized = w < width ? base.clone().resize({ width: w, kernel: 'lanczos3' }).sharpen({ sigma: 0.45 }) : base.clone();
 		renditions.push({
 			key: renditionKey(id, w),

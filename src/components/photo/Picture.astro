@@ -22,7 +22,7 @@ const style = [`background-color: ${photo.tint}`, transitionName && `view-transi
 <picture>
 	<img
 		class={className}
-		src={imageUrl(photo.id, photo.widths[0])}
+		src={imageUrl(photo, photo.widths[0])}
 		srcset={srcset(photo, maxWidth)}
 		sizes={sizes}
 		width={photo.width}
