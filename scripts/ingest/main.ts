@@ -9,6 +9,7 @@
 // Each subfolder of the export folder is a roll. Every JPEG in it becomes AVIF
 // + JPEG renditions (see render.ts), and manifest.json describes everything
 // the site shows. Unchanged photos are skipped; removed ones are deleted.
+// A run that stops part way picks up where it left off (see checkpoint.ts).
 //
 // An empty file named SAMPLE in the export folder marks its photos as
 // stand-ins: the site labels them, and --remote refuses to publish them.
@@ -21,6 +22,7 @@ import { readdir, readFile } from 'node:fs/promises';
 import { extname, join } from 'node:path';
 import { MANIFEST_KEY, photoKeys } from '../../src/lib/photos/keys.ts';
 import type { Manifest, Photo, Roll } from '../../src/lib/photos/types.ts';
+import { openCheckpoint } from './checkpoint.ts';
 import { type Config, DRAFT, loadConfig, RENDER_CONCURRENCY, UPLOAD_CONCURRENCY } from './config.ts';
 import { closeMetadataReader, readMetadata } from './metadata.ts';
 import { type Rendition, render } from './render.ts';
@@ -33,6 +35,7 @@ const ABOUT_FOLDER = '_about';
 
 const config = loadConfig();
 const store = await openStore(config.remote);
+const checkpoint = await openCheckpoint(config);
 console.log(`ingest → ${config.remote ? 'R2 (remote)' : 'local dev storage'}${config.dryRun ? ' [dry run]' : ''}`);
 
 /** Files written so far. Each photo's renditions go up as soon as it is rendered. */
@@ -40,11 +43,13 @@ let uploaded = 0;
 
 try {
 	const previous = await readManifest(store);
-	const previousPhotos = new Map(
-		[...previous.rolls.flatMap((roll) => roll.photos), ...(previous.portrait ? [previous.portrait] : [])].map(
-			(p) => [p.id, p] as const,
-		),
-	);
+	const published = [...previous.rolls.flatMap((roll) => roll.photos), ...(previous.portrait ? [previous.portrait] : [])];
+	if (checkpoint.photos.length) {
+		console.log(`resuming: ${checkpoint.photos.length} photos already uploaded by a run that didn't finish`);
+	}
+	// Everything already in the bucket. An unfinished run's copy of a photo is newer than the manifest's.
+	const stored = [...published, ...checkpoint.photos];
+	const previousPhotos = new Map(stored.map((p) => [p.id, p] as const));
 
 	const rolls: Roll[] = [];
 	for (const folder of await rollFolders(config.exportDir)) {
@@ -64,7 +69,7 @@ try {
 		...(portrait && { portrait }),
 		rolls: sortRolls(numberRolls(rolls, previous)),
 	};
-	await publish(manifest, staleKeys(previousPhotos, manifest), config);
+	await publish(manifest, staleKeys(stored, manifest), config);
 } finally {
 	await closeMetadataReader();
 	await store.close();
@@ -112,7 +117,9 @@ async function ingestFolder(folder: string, slug: string, previous: Map<string, 
 			draft: config.draft,
 		});
 		await save(renditions, config);
-		photos.push({ id, frame: 0, sourceHash, ...rendered, ...metadata });
+		const photo: Photo = { id, frame: 0, sourceHash, ...rendered, ...metadata };
+		await checkpoint.add(photo);
+		photos.push(photo);
 		console.log(`  ${folder}/${name}: ${rendered.width}×${rendered.height}, ${rendered.widths.length} sizes`);
 	});
 	return photos;
@@ -123,10 +130,11 @@ async function save(renditions: Rendition[], config: Config) {
 	uploaded += renditions.length;
 }
 
-function staleKeys(previous: Map<string, Photo>, manifest: Manifest): string[] {
+/** Stored files the new manifest no longer points at. */
+function staleKeys(stored: Photo[], manifest: Manifest): string[] {
 	const kept = [...manifest.rolls.flatMap((roll) => roll.photos), ...(manifest.portrait ? [manifest.portrait] : [])];
 	const keep = new Set(kept.flatMap(photoKeys));
-	return [...previous.values()].flatMap(photoKeys).filter((key) => !keep.has(key));
+	return [...new Set(stored.flatMap(photoKeys))].filter((key) => !keep.has(key));
 }
 
 /** Renditions are already up; now the manifest that points at them, then cleanup. */
@@ -139,6 +147,7 @@ async function publish(manifest: Manifest, stale: string[], config: Config) {
 	}
 
 	await store.put(MANIFEST_KEY, Buffer.from(JSON.stringify(manifest)), 'application/json');
+	await checkpoint.clear();
 	await pool(stale, UPLOAD_CONCURRENCY, (key) => store.delete(key));
 	console.log(`done: ${summary} · ${uploaded} files uploaded · ${stale.length} removed`);
 }

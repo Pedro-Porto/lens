@@ -159,7 +159,9 @@ quick review or as a stopgap online; the next full run replaces them).
    in `_about/`.
 4. Run `npm run ingest:remote`. It uploads through wrangler's login
    (`npx wrangler login`) and needs `LENS_ID_SALT` in `.env` (see
-   `.env.example`).
+   `.env.example`). Failed uploads are retried. If a run still stops part
+   way, run it again: it skips the photos already uploaded, which are listed
+   in `.wrangler/lens-ingest/`.
 
 ## Deployment
 

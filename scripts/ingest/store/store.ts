@@ -1,3 +1,5 @@
+import { retry } from '../util.ts';
+
 /** Where renditions and the manifest go: local dev storage or the real bucket. */
 export interface Store {
 	get(key: string): Promise<string | null>;
@@ -15,18 +17,23 @@ export async function openStore(remote: boolean): Promise<Store> {
 	return localStore();
 }
 
-/** A Store over an R2 binding, local or remote. */
+/**
+ * A Store over an R2 binding, local or remote. R2 now and then answers a
+ * request with a 500 or never answers it, so every call is retried.
+ */
 export function bucketStore(bucket: R2Bucket, close: () => Promise<void>): Store {
 	return {
-		async get(key) {
-			const object = await bucket.get(key);
-			return object ? object.text() : null;
+		get(key) {
+			return retry(`get ${key}`, async () => {
+				const object = await bucket.get(key);
+				return object ? object.text() : null;
+			});
 		},
 		async put(key, body, contentType) {
-			await bucket.put(key, body, { httpMetadata: { contentType } });
+			await retry(`put ${key}`, () => bucket.put(key, body, { httpMetadata: { contentType } }));
 		},
-		async delete(key) {
-			await bucket.delete(key);
+		delete(key) {
+			return retry(`delete ${key}`, () => bucket.delete(key));
 		},
 		close,
 	};
