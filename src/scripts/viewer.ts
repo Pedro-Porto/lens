@@ -1,6 +1,7 @@
-// Photo viewer: ← / → move through the roll, Esc zooms back out or returns to
-// the page the viewer was opened from, and the film strip opens centred on the
-// current frame. Swipes and pinch zoom live in stage-gestures.ts.
+// Photo viewer: ← / → move through the roll, F toggles full screen, Esc zooms
+// back out, leaves full screen or returns to the page the viewer was opened
+// from, and the film strip opens centred on the current frame. Swipes and
+// pinch zoom live in stage-gestures.ts, full screen in fullscreen.ts.
 //
 // Moving between photos happens in place: the next photo's page is fetched
 // ahead of time in the direction the visitor is moving, and swapped in only
@@ -10,6 +11,7 @@
 // step. Anything unexpected (an expired session, a rate limit) falls back to
 // an ordinary page load.
 
+import { exitFullscreen, fitStage, initFullscreen, isFullscreen, justExited, toggleFullscreen } from './fullscreen.ts';
 import { isPreviousEntry, returnTo } from './return-to.ts';
 import { initStageGestures } from './stage-gestures.ts';
 
@@ -68,6 +70,8 @@ export function initViewer() {
 
 	const stage = viewer.querySelector<HTMLElement>('[data-stage]');
 	const gestures = stage ? initStageGestures(stage, { prev, next }, (href) => go(href, 'swipe'), signal) : undefined;
+	// The stage changes size, so a zoom laid out for the old one starts over.
+	if (stage) initFullscreen(stage, () => gestures?.resetZoom(), signal);
 
 	document.addEventListener(
 		'keydown',
@@ -77,9 +81,11 @@ export function initViewer() {
 			if (target?.closest('input, textarea, select, [contenteditable]')) return;
 			if (event.key === 'ArrowLeft') go(prev);
 			else if (event.key === 'ArrowRight') go(next);
+			else if (event.key === 'f' || event.key === 'F') void toggleFullscreen();
 			else if (event.key === 'Escape') {
 				if (gestures?.isZoomed()) gestures.resetZoom();
-				else close();
+				else if (isFullscreen()) void exitFullscreen();
+				else if (!justExited()) close();
 			} else return;
 			event.preventDefault();
 		},
@@ -109,6 +115,8 @@ async function show(path: string, how: How) {
 			return;
 		}
 		const fresh = document.importNode(incoming, true);
+		// In full screen the next photo loads at full-screen size from the start.
+		fitStage(fresh);
 		const photo = fresh.querySelector<HTMLImageElement>('[data-stage] > picture > .photo');
 		if (photo) await decoded(photo);
 

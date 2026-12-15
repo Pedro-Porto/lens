@@ -14,7 +14,8 @@ interface Props {
 // side for the previous and next frame. Keyboard and screen-reader users get
 // the same moves from StepNav, so the zones stay out of the tab order. The
 // neighbouring frames wait in templates; the viewer script lays them just
-// outside the stage, where a swipe drags them in.
+// outside the stage, where a swipe drags them in. The corner button shows the
+// stage alone, full screen (scripts/fullscreen.ts).
 const { roll, photo, prev, next } = Astro.props;
 const sizes = '(max-width: 900px) 100vw, calc(100vw - 380px)';
 ---
@@ -60,6 +61,14 @@ const sizes = '(max-width: 900px) 100vw, calc(100vw - 380px)';
 			</a>
 		)
 	}
+	<button class="fullscreen-toggle" type="button" data-fullscreen-toggle aria-label="Full screen" aria-pressed="false">
+		<svg class="icon-enter" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+			<path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" fill="none" stroke="currentColor" stroke-width="1.5" />
+		</svg>
+		<svg class="icon-exit" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+			<path d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5" fill="none" stroke="currentColor" stroke-width="1.5" />
+		</svg>
+	</button>
 </div>
 
 <style>
@@ -161,6 +170,86 @@ const sizes = '(max-width: 900px) 100vw, calc(100vw - 380px)';
 		.zone:hover {
 			opacity: 0.9;
 		}
+	}
+
+	.fullscreen-toggle {
+		position: absolute;
+		top: 0;
+		right: 0;
+		z-index: 2;
+		display: grid;
+		place-items: center;
+		width: 44px;
+		height: 44px;
+		padding: 0;
+		border: 0;
+		background: none;
+		color: var(--ink);
+		cursor: pointer;
+		opacity: 0;
+		transition: opacity 200ms var(--ease-out);
+	}
+
+	.fullscreen-toggle svg {
+		filter: drop-shadow(0 1px 3px rgb(0 0 0 / 0.6));
+	}
+
+	.icon-exit {
+		display: none;
+	}
+
+	/* Shown with the side zones on a computer, always on a touch screen. */
+	.stage:hover .fullscreen-toggle,
+	.fullscreen-toggle:focus-visible {
+		opacity: 0.9;
+	}
+
+	@media (hover: none) {
+		.fullscreen-toggle {
+			opacity: 0.8;
+		}
+	}
+
+	/* Full screen: the stage alone, edge to edge, clear of notches. The
+	   details and the strip stay behind it (see p/[id].astro). */
+	:global(:root[data-fullscreen]) {
+		overflow: hidden;
+	}
+
+	:global(:root[data-fullscreen]) .stage {
+		--stage-inset: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom)
+			env(safe-area-inset-left);
+		position: fixed;
+		inset: 0;
+		z-index: 10;
+		height: auto;
+		background: var(--ground);
+		/* Every touch belongs to the photo: no page to scroll under it. */
+		touch-action: none;
+	}
+
+	:global(:root[data-fullscreen]) .fullscreen-toggle {
+		top: env(safe-area-inset-top);
+		right: env(safe-area-inset-right);
+		opacity: 0.9;
+	}
+
+	:global(:root[data-fullscreen]) .icon-enter {
+		display: none;
+	}
+
+	:global(:root[data-fullscreen]) .icon-exit {
+		display: block;
+	}
+
+	/* A mouse left still in full screen: nothing but the photo. */
+	.stage.is-idle {
+		cursor: none;
+	}
+
+	.stage.is-idle .zone,
+	.stage.is-idle .fullscreen-toggle {
+		opacity: 0;
 	}
 
 	/* Phones: one 4:5 box for every photo, so the strip and details below

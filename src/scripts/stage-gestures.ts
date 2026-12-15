@@ -6,7 +6,8 @@
 // under it. Pinching zooms the photo itself around the fingers, never the
 // page; while zoomed, one finger pans and a double tap zooms back out (or in,
 // at normal size). On a computer a trackpad pinch zooms, and scrolling or
-// dragging pans. Zooming in asks the browser for a larger rendition.
+// dragging pans. As soon as a zoom starts, the largest rendition loads, and it
+// replaces the one on screen once decoded, so the photo never goes blank.
 
 type Side = 'prev' | 'next';
 type Point = { x: number; y: number };
@@ -58,7 +59,6 @@ export function initStageGestures(
 	if (!photo) return undefined;
 	const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 	const neighbours = mountNeighbours(stage);
-	const sized = [photo, ...(photo.parentElement?.querySelectorAll('source') ?? [])];
 
 	let scale = 1;
 	let offset: Point = { x: 0, y: 0 };
@@ -79,6 +79,7 @@ export function initStageGestures(
 			neighbour.style.transform = swipe ? `translate3d(${swipe}px, 0, 0)` : '';
 		}
 		stage.classList.toggle('is-zoomed', scale > 1);
+		if (scale > 1) sharpen();
 	};
 
 	/** The photo's centre before any transform, in viewport coordinates. */
@@ -121,19 +122,21 @@ export function initStageGestures(
 		offset = { x: p.x - c.x - next * q.x, y: p.y - c.y - next * q.y };
 	};
 
-	// The rendition the browser picks follows `sizes`; at 3× zoom it should
-	// pick as if the photo were 3× as wide. Never asks for a smaller one.
-	let sizedFor = 0;
+	// Zoomed in, the photo gets the largest rendition there is, once per page.
+	// It loads off screen and goes in only once decoded; until then, and if it
+	// fails, the rendition on screen stays.
+	let sharpening = false;
 	const sharpen = () => {
-		const width = Math.ceil(photo.offsetWidth * scale);
-		if (width <= Math.max(sizedFor, photo.offsetWidth) * 1.1) return;
-		sizedFor = width;
-		for (const el of sized) el.sizes = `${width}px`;
-	};
-	let sharpenTimer: number | undefined;
-	const sharpenSoon = () => {
-		window.clearTimeout(sharpenTimer);
-		sharpenTimer = window.setTimeout(sharpen, 150);
+		if (sharpening) return;
+		sharpening = true;
+		const largest = largestRendition(photo);
+		if (!largest) return;
+		const loader = new Image();
+		loader.src = largest.url;
+		loader.decode().then(
+			() => showOnly(photo, largest),
+			() => undefined,
+		);
 	};
 
 	const settleZoom = () => {
@@ -145,7 +148,6 @@ export function initStageGestures(
 			offset = bounded(offset, scale);
 		}
 		render(true);
-		sharpen();
 	};
 
 	const resetZoom = () => {
@@ -162,7 +164,6 @@ export function initStageGestures(
 		zoomAround(p, DOUBLE_TAP_ZOOM);
 		offset = bounded(offset, scale);
 		render(true);
-		sharpen();
 	};
 
 	const finishSwipe = (g: { speed: number }, completed: boolean) => {
@@ -195,11 +196,18 @@ export function initStageGestures(
 		speed: 0,
 	});
 
+	// Touches and clicks on the stage's own controls (the full-screen button) aren't gestures.
+	const onControl = (e: Event) => e.target instanceof Element && e.target.closest('button') !== null;
+
 	stage.addEventListener(
 		'touchstart',
 		(e) => {
 			fingers = e.touches.length;
 			if (leaving) return;
+			if (onControl(e)) {
+				gesture = undefined;
+				return;
+			}
 			if (e.touches.length >= 2) {
 				// A second finger turns any swipe into a pinch.
 				if (swipe) {
@@ -337,7 +345,6 @@ export function initStageGestures(
 				}
 				offset = bounded(offset, scale);
 				render(false);
-				sharpenSoon();
 			} else if (scale > 1) {
 				e.preventDefault();
 				offset = bounded({ x: offset.x - e.deltaX, y: offset.y - e.deltaY }, scale);
@@ -366,7 +373,7 @@ export function initStageGestures(
 	// Mouse drag pans a zoomed photo.
 	let drag: { id: number; start: Point; from: Point } | undefined;
 	stage.addEventListener('pointerdown', (e) => {
-		if (e.pointerType !== 'mouse' || e.button !== 0 || scale <= 1) return;
+		if (e.pointerType !== 'mouse' || e.button !== 0 || scale <= 1 || onControl(e)) return;
 		drag = {
 			id: e.pointerId,
 			start: { x: e.clientX, y: e.clientY },
@@ -441,6 +448,36 @@ function mountNeighbours(stage: HTMLElement): Partial<Record<Side, HTMLElement>>
 	if (document.readyState === 'complete') idle();
 	else window.addEventListener('load', idle, { once: true });
 	return neighbours;
+}
+
+type Rendition = { url: string; width: number };
+
+/**
+ * The widest rendition, in the format the browser is already showing (AVIF
+ * where it chose AVIF), or nothing if that is the one on screen.
+ */
+function largestRendition(photo: HTMLImageElement): Rendition | undefined {
+	const avif = new URL(photo.currentSrc || photo.src).pathname.endsWith('.avif');
+	const source = avif ? photo.parentElement?.querySelector('source[type="image/avif"]') : photo;
+	let largest: Rendition | undefined;
+	for (const candidate of (source?.getAttribute('srcset') ?? '').split(',')) {
+		const [url, descriptor] = candidate.trim().split(/\s+/);
+		const width = Number.parseInt(descriptor ?? '', 10);
+		if (url && width > (largest?.width ?? 0)) largest = { url: new URL(url, location.href).href, width };
+	}
+	return largest && largest.url !== photo.currentSrc ? largest : undefined;
+}
+
+/**
+ * Makes the photo show one rendition and nothing else. Its `w` descriptor and
+ * the <img>'s `sizes` stay as they were, so the laid-out size doesn't move;
+ * the <source>s go, or the browser would keep choosing from them. The file is
+ * already decoded, so the swap is instant.
+ */
+function showOnly(photo: HTMLImageElement, { url, width }: Rendition) {
+	photo.srcset = `${url} ${width}w`;
+	photo.dataset.largest = '';
+	for (const source of photo.parentElement?.querySelectorAll('source') ?? []) source.remove();
 }
 
 function swipeGap(stage: HTMLElement): number {

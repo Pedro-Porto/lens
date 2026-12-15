@@ -63,6 +63,13 @@ const href = (p?: { id: string }) => p && `/p/${p.id}`;
 		grid-area: strip;
 	}
 
+	/* Full screen: only the stage, which covers the window; nothing behind it
+	   can take focus. */
+	:global(:root[data-fullscreen]) .viewer > :global(:not(.stage)),
+	:global(:root[data-fullscreen] body > .skip) {
+		visibility: hidden;
+	}
+
 	/* Phones: bar, photo, strip, then the details (see PhotoDetails). */
 	@media (max-width: 900px) {
 		.viewer {

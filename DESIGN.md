@@ -194,6 +194,7 @@ The page is a single column inside an outer gutter (`{spacing.pad}`) with no max
 - **Rolls on home:** sections separated by `{spacing.roll-gap}`, each a roll heading then its first eight frames.
 - **Rolls index:** full-width rows between hairlines: name, edge line, then a 2:1 cover at right (120px to 280px). At 700px and below the edge line drops under the name and the cover takes 40vw.
 - **Viewer:** a full-height grid, photo stage (fluid) beside a 332px details column, film strip spanning the bottom. The photo is contained, never cropped. At 900px and below the viewer stacks: top bar, photo (full width, up to 78dvh), film strip, then details; prev/next hover zones are removed and swipe takes over.
+- **Full screen:** a stroked corner icon at the stage's top right (or F) shows the stage alone, edge to edge on Darkroom Black, clear of notches. Arrow keys, the hover zones and swipes still move through the roll; Esc, F or the same icon leave. On a computer the icon, the zones and the cursor fade after 2.5s without moving the mouse.
 - **Footer:** a hairline-topped flex row, `clamp(64px, 8vw, 120px)` above it.
 
 ### Named Rules
