@@ -452,15 +452,10 @@ function mountNeighbours(stage: HTMLElement): Partial<Record<Side, HTMLElement>>
 
 type Rendition = { url: string; width: number };
 
-/**
- * The widest rendition, in the format the browser is already showing (AVIF
- * where it chose AVIF), or nothing if that is the one on screen.
- */
+/** The widest rendition (the photo's full size), or nothing if that is the one on screen. */
 function largestRendition(photo: HTMLImageElement): Rendition | undefined {
-	const avif = new URL(photo.currentSrc || photo.src).pathname.endsWith('.avif');
-	const source = avif ? photo.parentElement?.querySelector('source[type="image/avif"]') : photo;
 	let largest: Rendition | undefined;
-	for (const candidate of (source?.getAttribute('srcset') ?? '').split(',')) {
+	for (const candidate of photo.srcset.split(',')) {
 		const [url, descriptor] = candidate.trim().split(/\s+/);
 		const width = Number.parseInt(descriptor ?? '', 10);
 		if (url && width > (largest?.width ?? 0)) largest = { url: new URL(url, location.href).href, width };
@@ -470,14 +465,12 @@ function largestRendition(photo: HTMLImageElement): Rendition | undefined {
 
 /**
  * Makes the photo show one rendition and nothing else. Its `w` descriptor and
- * the <img>'s `sizes` stay as they were, so the laid-out size doesn't move;
- * the <source>s go, or the browser would keep choosing from them. The file is
- * already decoded, so the swap is instant.
+ * the <img>'s `sizes` stay as they were, so the laid-out size doesn't move.
+ * The file is already decoded, so the swap is instant.
  */
 function showOnly(photo: HTMLImageElement, { url, width }: Rendition) {
 	photo.srcset = `${url} ${width}w`;
 	photo.dataset.largest = '';
-	for (const source of photo.parentElement?.querySelectorAll('source') ?? []) source.remove();
 }
 
 function swipeGap(stage: HTMLElement): number {

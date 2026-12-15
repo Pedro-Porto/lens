@@ -64,7 +64,7 @@ export function fitStage(scope: Document | Element): void {
 	if (!stage) return;
 	const templates = [...stage.querySelectorAll('template')].map((t) => t.content);
 	for (const part of [stage, ...templates]) {
-		for (const el of part.querySelectorAll<HTMLImageElement | HTMLSourceElement>('img.photo, source')) {
+		for (const el of part.querySelectorAll<HTMLImageElement>('img.photo')) {
 			// A zoomed photo already shows its largest file (stage-gestures.ts).
 			if (!el.hasAttribute('data-largest')) el.sizes = FULLSCREEN_SIZES;
 		}

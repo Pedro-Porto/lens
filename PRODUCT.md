@@ -34,7 +34,7 @@ Full-quality, colour-managed (Display P3) images of photos edited in Lightroom f
 - Albums (one per export folder) and individual photo views.
 - Per photo, optional title and caption from Lightroom metadata. When absent, show nothing in their place; never show filenames or camera default strings.
 - EXIF shown discreetly: camera, lens, focal length, aperture, shutter, ISO, date. GPS is always stripped.
-- Image widths 1024–4096 px in AVIF with JPEG fallback; no originals for download.
+- Images in AVIF only, at 1280 px wide and at full size, so zoom shows every pixel. No download button, and no original files: every image is re-encoded, with camera data and GPS stripped and the rights packet embedded.
 - HDR photos keep their gain map where supported; SDR elsewhere.
 - No search indexing, no social previews that leak images, no analytics beyond cookieless Cloudflare Web Analytics if any.
 - Site copy is in English. Photo titles and captions appear in whatever language the owner writes them.

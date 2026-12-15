@@ -17,7 +17,7 @@ export interface Photo {
 	sourceHash: string;
 	width: number;
 	height: number;
-	/** Widths available in R2, ascending. Every width exists as .avif and .jpg. */
+	/** Widths available in R2 as AVIF, ascending. The last is the photo's full size. */
 	widths: number[];
 	/** Dominant colour, shown while the image loads. */
 	tint: string;

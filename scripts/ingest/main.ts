@@ -5,10 +5,12 @@
 //   npm run ingest:remote     # ./lens-export → the real R2 bucket
 //   flags: --dry-run (process, upload nothing)  --force (re-render unchanged photos)
 //          --draft (small, fast renditions for a local review; a normal run redoes them)
+//          --jobs N (photos rendered at once)
 //
 // Each subfolder of the export folder is a roll. Every JPEG in it becomes AVIF
-// + JPEG renditions (see render.ts), and manifest.json describes everything
-// the site shows. Unchanged photos are skipped; removed ones are deleted.
+// renditions (see render.ts), and manifest.json describes everything the site
+// shows. Unchanged photos are skipped; removed ones are deleted. Changing the
+// rendition set (RENDITION_SET in config.ts) renders every photo again.
 // A run that stops part way picks up where it left off (see checkpoint.ts).
 //
 // An empty file named SAMPLE in the export folder marks its photos as
@@ -23,7 +25,7 @@ import { extname, join } from 'node:path';
 import { MANIFEST_KEY, photoKeys } from '../../src/lib/photos/keys.ts';
 import type { Manifest, Photo, Roll } from '../../src/lib/photos/types.ts';
 import { openCheckpoint } from './checkpoint.ts';
-import { type Config, DRAFT, loadConfig, RENDER_CONCURRENCY, UPLOAD_CONCURRENCY } from './config.ts';
+import { type Config, DRAFT, loadConfig, RENDITION_SET, UPLOAD_CONCURRENCY } from './config.ts';
 import { closeMetadataReader, readMetadata } from './metadata.ts';
 import { type Rendition, render } from './render.ts';
 import { numberFrames, numberRolls, rollTitle, slugify, sortRolls } from './rolls.ts';
@@ -40,6 +42,8 @@ console.log(`ingest → ${config.remote ? 'R2 (remote)' : 'local dev storage'}${
 
 /** Files written so far. Each photo's renditions go up as soon as it is rendered. */
 let uploaded = 0;
+/** Photos an unfinished run already rendered; --force doesn't render them twice. */
+let resumed = new Set<string>();
 
 try {
 	const previous = await readManifest(store);
@@ -50,6 +54,7 @@ try {
 	// Everything already in the bucket. An unfinished run's copy of a photo is newer than the manifest's.
 	const stored = [...published, ...checkpoint.photos];
 	const previousPhotos = new Map(stored.map((p) => [p.id, p] as const));
+	resumed = new Set(checkpoint.photos.map((p) => p.id));
 
 	const rolls: Roll[] = [];
 	for (const folder of await rollFolders(config.exportDir)) {
@@ -95,17 +100,18 @@ async function ingestFolder(folder: string, slug: string, previous: Map<string, 
 		.sort((a, b) => a.localeCompare(b));
 
 	const photos: Photo[] = [];
-	await pool(files, config.draft ? DRAFT.concurrency : RENDER_CONCURRENCY, async (name) => {
+	await pool(files, config.draft ? DRAFT.concurrency : config.jobs, async (name) => {
 		const file = join(config.exportDir, folder, name);
 		const id = sha256(`${config.idSalt}\0${slug}\0${name}`).slice(0, 20);
-		// Drafts are marked so a normal run renders them again at full quality.
-		const hash = sha256(await readFile(file));
-		const sourceHash = config.draft ? `draft:${hash}` : hash;
+		// The source plus the rendition set it was rendered with. Drafts are
+		// marked so a normal run renders them again at full quality.
+		const final = `${RENDITION_SET}:${sha256(await readFile(file))}`;
+		const sourceHash = config.draft ? `draft:${final}` : final;
 		const metadata = await readMetadata(file);
 
 		const known = previous.get(id);
-		const unchanged = known?.sourceHash === sourceHash || (config.draft && known?.sourceHash === hash);
-		if (known && unchanged && !config.force) {
+		const unchanged = known?.sourceHash === sourceHash || (config.draft && known?.sourceHash === final);
+		if (known && unchanged && (!config.force || resumed.has(id))) {
 			photos.push({ ...known, ...metadata });
 			return;
 		}
@@ -134,7 +140,16 @@ async function save(renditions: Rendition[], config: Config) {
 function staleKeys(stored: Photo[], manifest: Manifest): string[] {
 	const kept = [...manifest.rolls.flatMap((roll) => roll.photos), ...(manifest.portrait ? [manifest.portrait] : [])];
 	const keep = new Set(kept.flatMap(photoKeys));
-	return [...new Set(stored.flatMap(photoKeys))].filter((key) => !keep.has(key));
+	return [...new Set(stored.flatMap(storedKeys))].filter((key) => !keep.has(key));
+}
+
+/**
+ * Every file a stored photo has in the bucket. Photos rendered before the
+ * rendition set was named (a bare source hash) also have a JPEG at each width.
+ */
+function storedKeys(photo: Photo): string[] {
+	const legacy = /^(draft:)?[0-9a-f]{64}$/.test(photo.sourceHash);
+	return legacy ? [...photoKeys(photo), ...photo.widths.map((w) => `photos/${photo.id}/${w}.jpg`)] : photoKeys(photo);
 }
 
 /** Renditions are already up; now the manifest that points at them, then cleanup. */

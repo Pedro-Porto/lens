@@ -3,15 +3,13 @@
 
 import type { Photo } from './types.ts';
 
-export type ImageFormat = 'avif' | 'jpg';
-
 export const MANIFEST_KEY = 'manifest.json';
 
-export function renditionKey(id: string, width: number, format: ImageFormat): string {
-	return `photos/${id}/${width}.${format}`;
+export function renditionKey(id: string, width: number): string {
+	return `photos/${id}/${width}.avif`;
 }
 
-/** Every object stored for a photo: each width, in both formats. */
+/** Every object stored for a photo: one AVIF per width. */
 export function photoKeys(photo: Pick<Photo, 'id' | 'widths'>): string[] {
-	return photo.widths.flatMap((w) => [renditionKey(photo.id, w, 'avif'), renditionKey(photo.id, w, 'jpg')]);
+	return photo.widths.map((w) => renditionKey(photo.id, w));
 }

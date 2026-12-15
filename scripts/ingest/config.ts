@@ -4,11 +4,20 @@ import { join, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 import { fail } from './util.ts';
 
-export const TARGET_WIDTHS = [640, 1280, 2048, 3072];
-export const MAX_LONG_EDGE = 4096;
+/**
+ * Every photo is stored as AVIF at 1280px wide (grids, the film strip, phones)
+ * and at its full size (the viewer on a computer, and zoom everywhere).
+ */
+export const TARGET_WIDTHS = [1280];
+/**
+ * Names the rendition set above. It is part of every photo's sourceHash, so
+ * changing the set (widths, format, encoder settings) makes the next run
+ * render every photo again, and a run that stops part way still resumes.
+ */
+export const RENDITION_SET = 'avif-1280-full';
 export const HISTOGRAM_BINS = 64;
 export const UPLOAD_CONCURRENCY = 8;
-/** Photos rendered at once. Each AVIF encode already uses several threads, so half the cores. */
+/** Photos rendered at once, unless --jobs says otherwise. Each AVIF encode already uses several threads, so half the cores. */
 export const RENDER_CONCURRENCY = Math.max(1, Math.floor(availableParallelism() / 2));
 
 /**
@@ -26,6 +35,8 @@ export interface Config {
 	force: boolean;
 	/** Small, fast renditions (see DRAFT). */
 	draft: boolean;
+	/** Photos rendered at once. */
+	jobs: number;
 	exportDir: string;
 	copyrightHolder: string;
 	/** Salt for photo ids, so ids can't be derived from file names. */
@@ -41,6 +52,7 @@ export function loadConfig(): Config {
 			'dry-run': { type: 'boolean', default: false },
 			force: { type: 'boolean', default: false },
 			draft: { type: 'boolean', default: false },
+			jobs: { type: 'string' },
 		},
 	});
 	if (existsSync('.env')) process.loadEnvFile('.env');
@@ -53,12 +65,15 @@ export function loadConfig(): Config {
 	if (!existsSync(exportDir)) fail(`export folder not found: ${exportDir}`);
 	if (!idSalt) fail('LENS_ID_SALT is required for --remote (see .env.example).');
 	if (sample && remote) fail(`${exportDir} is marked SAMPLE (stand-in photos); refusing to publish it.`);
+	const jobs = values.jobs === undefined ? RENDER_CONCURRENCY : Number(values.jobs);
+	if (!Number.isInteger(jobs) || jobs < 1) fail(`--jobs needs a whole number above 0, not "${values.jobs}"`);
 
 	return {
 		remote,
 		dryRun: values['dry-run'],
 		force: values.force,
 		draft: values.draft,
+		jobs,
 		exportDir,
 		copyrightHolder: process.env.LENS_COPYRIGHT ?? 'Pedro Porto',
 		idSalt,

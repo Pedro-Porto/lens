@@ -31,9 +31,9 @@ This repository is the **code only**. The photos never touch git and are
 
 ### Full quality
 
-Exported from Lightroom at full size in Display P3, then encoded as AVIF and
-JPEG (4:4:4, high quality) at up to five widths. Browsers pick the sharpest file the
-screen can use.
+Exported from Lightroom at full size in Display P3, then encoded as AVIF
+(4:4:4, high quality) at 1280 px and at full size. Grids and phones get the
+small file; the viewer on a computer, and zoom everywhere, get every pixel.
 
 </td>
 <td width="33%" valign="top">
@@ -61,7 +61,7 @@ shows a film strip of its roll and a live RGB histogram beside the image.
 
 ```mermaid
 flowchart LR
-    LR["Lightroom export<br/><sub>max-quality JPEG</sub>"] --> I["scripts/ingest<br/><sub>AVIF + JPEG · P3 · rights XMP</sub>"]
+    LR["Lightroom export<br/><sub>max-quality JPEG</sub>"] --> I["scripts/ingest<br/><sub>AVIF · P3 · rights XMP</sub>"]
     I --> R2[("R2 bucket<br/><sub>private</sub>")]
     V(["Visitor"]) --> CF["Cloudflare edge<br/><sub>bot rules · WAF</sub>"]
     CF --> W["Worker (Astro)<br/><sub>gate · session · limits</sub>"]
@@ -100,7 +100,7 @@ src/
 │   ├── site/                 Header (wordmark + exposure counter), footer
 │   ├── gallery/              Roll headings, the justified photo grid
 │   ├── viewer/               Stage, details panel, histogram, film strip
-│   └── photo/                <picture> with AVIF + JPEG srcsets
+│   └── photo/                <picture> with an AVIF srcset
 ├── lib/
 │   ├── photos/               Manifest types, loading, labels, keys, URLs
 │   └── security/             Session cookie, Turnstile, limits, headers
@@ -159,9 +159,10 @@ quick review or as a stopgap online; the next full run replaces them).
    in `_about/`.
 4. Run `npm run ingest:remote`. It uploads through wrangler's login
    (`npx wrangler login`) and needs `LENS_ID_SALT` in `.env` (see
-   `.env.example`). Failed uploads are retried. If a run still stops part
-   way, run it again: it skips the photos already uploaded, which are listed
-   in `.wrangler/lens-ingest/`.
+   `.env.example`). Photos render a few at a time (`-- --jobs N` to change
+   how many). Failed uploads are retried. If a run still stops part way, run
+   it again: it skips the photos already uploaded, which are listed in
+   `.wrangler/lens-ingest/`.
 
 ## Deployment
 

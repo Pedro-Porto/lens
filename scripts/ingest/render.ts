@@ -2,7 +2,7 @@ import { readFile } from 'node:fs/promises';
 import sharp, { type Sharp } from 'sharp';
 import type { Histogram } from '../../src/lib/photos/types.ts';
 import { renditionKey } from '../../src/lib/photos/keys.ts';
-import { DRAFT, MAX_LONG_EDGE, TARGET_WIDTHS } from './config.ts';
+import { DRAFT, TARGET_WIDTHS } from './config.ts';
 import { histogram } from './histogram.ts';
 import { rightsXmp } from './rights.ts';
 
@@ -22,8 +22,8 @@ export interface Rendered {
 }
 
 /**
- * One export → AVIF + JPEG at every target width, in Display P3. Camera
- * metadata (GPS included) is dropped; only the rights packet is written.
+ * One export → AVIF at every target width and at full size, in Display P3.
+ * Camera metadata (GPS included) is dropped; only the rights packet is written.
  */
 export async function render(
 	file: string,
@@ -38,31 +38,23 @@ export async function render(
 
 	const widths = options.draft
 		? widthsFor(width, height, DRAFT.widths, DRAFT.maxLongEdge)
-		: widthsFor(width, height, TARGET_WIDTHS, MAX_LONG_EDGE);
+		: widthsFor(width, height, TARGET_WIDTHS, Infinity);
 	const effort = options.draft ? DRAFT.avifEffort : 6;
 	const xmp = rightsXmp(options.copyrightHolder, options.year);
 	const renditions: Rendition[] = [];
 	for (const w of widths) {
-		const sized = base.clone().resize({ width: w, kernel: 'lanczos3' });
-		const output = (w < width ? sized.sharpen({ sigma: 0.45 }) : sized).withXmp(xmp);
-		renditions.push(
-			{
-				key: renditionKey(id, w, 'avif'),
-				type: 'image/avif',
-				body: await output.clone().avif({ quality: 68, effort, chromaSubsampling: '4:4:4' }).toBuffer(),
-			},
-			{
-				key: renditionKey(id, w, 'jpg'),
-				type: 'image/jpeg',
-				body: await output.clone().jpeg({ quality: 90, mozjpeg: true, chromaSubsampling: '4:4:4' }).toBuffer(),
-			},
-		);
+		const sized = w < width ? base.clone().resize({ width: w, kernel: 'lanczos3' }).sharpen({ sigma: 0.45 }) : base.clone();
+		renditions.push({
+			key: renditionKey(id, w),
+			type: 'image/avif',
+			body: await sized.withXmp(xmp).avif({ quality: 68, effort, chromaSubsampling: '4:4:4' }).toBuffer(),
+		});
 	}
 
 	return { width, height, widths, tint: await tint(base), histogram: await histogram(base), renditions };
 }
 
-/** Every target width below the photo's own, then its full size (long edge capped). */
+/** Every target width below the photo's own, then its full size (long edge capped, for drafts). */
 function widthsFor(width: number, height: number, targets: number[], maxLongEdge: number): number[] {
 	const maxWidth = Math.min(width, Math.floor((maxLongEdge * width) / Math.max(width, height)));
 	return [...targets.filter((w) => w < maxWidth * 0.9), maxWidth];
