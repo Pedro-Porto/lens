@@ -8,6 +8,12 @@
 // at normal size). On a computer a trackpad pinch zooms, and scrolling or
 // dragging pans. As soon as a zoom starts, the largest rendition loads, and it
 // replaces the one on screen once decoded, so the photo never goes blank.
+//
+// While it moves, a zoomed photo is one GPU layer scaled as a whole: smooth,
+// but what gets scaled was painted at normal size, and iPhone Safari paints a
+// large image at normal size from a reduced copy of it. So once the photo is
+// at rest it takes a plain 2D transform, which browsers paint at the zoomed
+// size from the full file, and the detail comes back.
 
 type Side = 'prev' | 'next';
 type Point = { x: number; y: number };
@@ -24,6 +30,8 @@ const DOUBLE_TAP_ZOOM = 2.5;
 const DOUBLE_TAP_MS = 300;
 const DOUBLE_TAP_SLOP = 30;
 const SETTLE_MS = 240;
+/** Quiet time after a wheel or trackpad zoom before the photo counts as at rest. */
+const REST_MS = 160;
 
 export interface StageGestures {
 	isZoomed(): boolean;
@@ -68,9 +76,10 @@ export function initStageGestures(
 	let fingers = 0;
 	let lastTap: { t: number; p: Point } | undefined;
 
+	let restTimer = 0;
 	const render = (settle: boolean) => {
-		const transition =
-			settle && !reduceMotion.matches ? `transform ${SETTLE_MS}ms cubic-bezier(0.2, 0.7, 0.2, 1)` : 'none';
+		const animate = settle && !reduceMotion.matches;
+		const transition = animate ? `transform ${SETTLE_MS}ms cubic-bezier(0.2, 0.7, 0.2, 1)` : 'none';
 		const moved = scale !== 1 || offset.x || offset.y || swipe;
 		photo.style.transition = transition;
 		photo.style.transform = moved ? `translate3d(${offset.x + swipe}px, ${offset.y}px, 0) scale(${scale})` : '';
@@ -79,7 +88,18 @@ export function initStageGestures(
 			neighbour.style.transform = swipe ? `translate3d(${swipe}px, 0, 0)` : '';
 		}
 		stage.classList.toggle('is-zoomed', scale > 1);
-		if (scale > 1) sharpen();
+		window.clearTimeout(restTimer);
+		if (scale > 1) {
+			sharpen();
+			restTimer = window.setTimeout(rest, animate ? SETTLE_MS + 40 : settle ? 0 : REST_MS);
+		}
+	};
+
+	/** The same position in a 2D transform, painted at the zoomed size (see the top of this file). */
+	const rest = () => {
+		if (gesture || drag || swipe || leaving || scale <= 1) return;
+		photo.style.transition = 'none';
+		photo.style.transform = `translate(${offset.x}px, ${offset.y}px) scale(${scale})`;
 	};
 
 	/** The photo's centre before any transform, in viewport coordinates. */
@@ -123,8 +143,10 @@ export function initStageGestures(
 	};
 
 	// Zoomed in, the photo gets the largest rendition there is, once per page.
-	// It loads off screen and goes in only once decoded; until then, and if it
-	// fails, the rendition on screen stays.
+	// It loads off screen and goes in once decoded; until then, and if it
+	// fails to load, the rendition on screen stays. Safari can refuse to
+	// decode a very large image ahead of time and still draw it, so a file
+	// that loaded goes in even then.
 	let sharpening = false;
 	const sharpen = () => {
 		if (sharpening) return;
@@ -132,11 +154,18 @@ export function initStageGestures(
 		const largest = largestRendition(photo);
 		if (!largest) return;
 		const loader = new Image();
+		const loaded = new Promise<void>((resolve, reject) => {
+			loader.addEventListener('load', () => resolve(), { once: true });
+			loader.addEventListener('error', reject, { once: true });
+		});
 		loader.src = largest.url;
-		loader.decode().then(
-			() => showOnly(photo, largest),
-			() => undefined,
-		);
+		loader
+			.decode()
+			.catch(() => loaded)
+			.then(
+				() => showOnly(photo, largest),
+				() => undefined,
+			);
 	};
 
 	const settleZoom = () => {
