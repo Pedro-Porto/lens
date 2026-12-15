@@ -9,11 +9,12 @@
 // dragging pans. As soon as a zoom starts, the largest rendition loads, and it
 // replaces the one on screen once decoded, so the photo never goes blank.
 //
-// While it moves, a zoomed photo is one GPU layer scaled as a whole: smooth,
-// but what gets scaled was painted at normal size, and iPhone Safari paints a
-// large image at normal size from a reduced copy of it. So once the photo is
-// at rest it takes a plain 2D transform, which browsers paint at the zoomed
-// size from the full file, and the detail comes back.
+// The photo moves as one GPU layer, which keeps it smooth, but the layer is
+// painted at the size the photo is laid out at, and iPhone Safari paints a
+// large image at normal size from a reduced copy of it. So once a zoomed
+// photo comes to rest it is laid out at its zoomed size: the layer is
+// painted from the full file, panning only moves it, and a further pinch
+// scales a sharp layer rather than the reduced copy.
 
 type Side = 'prev' | 'next';
 type Point = { x: number; y: number };
@@ -76,13 +77,28 @@ export function initStageGestures(
 	let fingers = 0;
 	let lastTap: { t: number; p: Point } | undefined;
 
+	// The scale the photo is laid out at: 1, or the zoom it last rested at
+	// (see the top of this file). `shift` takes the enlarged box's centre to
+	// where the normal one's would be; `base` is the normal box, relative to
+	// the stage, kept while the photo is enlarged; `shown` is what the last
+	// render put on screen, relative to the normal box.
+	let laidOut = 1;
+	let shift: Point = { x: 0, y: 0 };
+	let base: { x: number; y: number; w: number; h: number } | undefined;
+	let shown = { scale: 1, x: 0, y: 0 };
+
+	const transformFor = () =>
+		`translate3d(${offset.x + swipe + shift.x}px, ${offset.y + shift.y}px, 0) scale(${scale / laidOut})`;
+
 	let restTimer = 0;
 	const render = (settle: boolean) => {
+		if (scale <= 1 && laidOut !== 1) unlayout();
 		const animate = settle && !reduceMotion.matches;
 		const transition = animate ? `transform ${SETTLE_MS}ms cubic-bezier(0.2, 0.7, 0.2, 1)` : 'none';
 		const moved = scale !== 1 || offset.x || offset.y || swipe;
 		photo.style.transition = transition;
-		photo.style.transform = moved ? `translate3d(${offset.x + swipe}px, ${offset.y}px, 0) scale(${scale})` : '';
+		photo.style.transform = moved ? transformFor() : '';
+		shown = { scale, x: offset.x + swipe, y: offset.y };
 		for (const neighbour of Object.values(neighbours)) {
 			neighbour.style.transition = transition;
 			neighbour.style.transform = swipe ? `translate3d(${swipe}px, 0, 0)` : '';
@@ -95,20 +111,60 @@ export function initStageGestures(
 		}
 	};
 
-	/** The same position in a 2D transform, painted at the zoomed size (see the top of this file). */
+	/** Lays a resting zoomed photo out at its zoomed size, with nothing on screen moving. */
 	const rest = () => {
-		if (gesture || drag || swipe || leaving || scale <= 1) return;
+		if (gesture || drag || swipe || leaving || scale <= 1 || scale === laidOut) return;
+		baseBox();
 		photo.style.transition = 'none';
-		photo.style.transform = `translate(${offset.x}px, ${offset.y}px) scale(${scale})`;
+		photo.style.transform = transformFor();
+		const before = photo.getBoundingClientRect();
+		photo.style.maxWidth = 'none';
+		photo.style.maxHeight = 'none';
+		photo.style.width = `${before.width}px`;
+		photo.style.height = `${before.height}px`;
+		photo.style.transform = 'none';
+		const after = photo.getBoundingClientRect();
+		laidOut = scale;
+		shift = {
+			x: before.left + before.width / 2 - (after.left + after.width / 2) - offset.x - swipe,
+			y: before.top + before.height / 2 - (after.top + after.height / 2) - offset.y,
+		};
+		photo.style.transform = transformFor();
+	};
+
+	/** Back to the normal layout, the photo where it was on screen, ready to animate from there. */
+	const unlayout = () => {
+		photo.style.transition = 'none';
+		for (const property of ['width', 'height', 'max-width', 'max-height']) photo.style.removeProperty(property);
+		laidOut = 1;
+		shift = { x: 0, y: 0 };
+		photo.style.transform = `translate3d(${shown.x}px, ${shown.y}px, 0) scale(${shown.scale})`;
+		void photo.offsetWidth;
+	};
+
+	// A stage that changes size moves the normal box: measure it again.
+	const resized = new ResizeObserver(() => {
+		if (laidOut === 1) return;
+		unlayout();
+		offset = bounded(offset, scale);
+		render(false);
+	});
+	resized.observe(stage);
+	signal.addEventListener('abort', () => resized.disconnect(), { once: true });
+
+	/** The photo's box at normal size, relative to the stage. */
+	const baseBox = () => {
+		if (laidOut === 1 || !base) {
+			base = { x: photo.offsetLeft, y: photo.offsetTop, w: photo.offsetWidth, h: photo.offsetHeight };
+		}
+		return base;
 	};
 
 	/** The photo's centre before any transform, in viewport coordinates. */
 	const centre = (): Point => {
 		const box = stage.getBoundingClientRect();
-		return {
-			x: box.left + photo.offsetLeft + photo.offsetWidth / 2,
-			y: box.top + photo.offsetTop + photo.offsetHeight / 2,
-		};
+		const b = baseBox();
+		return { x: box.left + b.x + b.w / 2, y: box.top + b.y + b.h / 2 };
 	};
 
 	/** The nearest offset that keeps a zoomed photo covering the stage on any axis it overflows. */
@@ -117,9 +173,10 @@ export function initStageGestures(
 		const c = centre();
 		const axis = (value: number, mid: number, half: number, lo: number, hi: number) =>
 			half * 2 <= hi - lo ? 0 : Math.min(lo - mid + half, Math.max(hi - mid - half, value));
+		const b = baseBox();
 		return {
-			x: axis(o.x, c.x, (photo.offsetWidth * s) / 2, box.left, box.right),
-			y: axis(o.y, c.y, (photo.offsetHeight * s) / 2, box.top, box.bottom),
+			x: axis(o.x, c.x, (b.w * s) / 2, box.left, box.right),
+			y: axis(o.y, c.y, (b.h * s) / 2, box.top, box.bottom),
 		};
 	};
 
